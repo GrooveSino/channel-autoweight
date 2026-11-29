@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evidence-only 8/71 weight controller. The second algorithm may honestly abstain.
+"""Evidence-only 8/72 weight controller. The second algorithm may honestly abstain.
 No probing, application config edits, priority/status writes, or scheduling API.
 """
 import argparse,copy,datetime as dt,fcntl,hashlib,json,math,os,statistics,subprocess,sys,tempfile
@@ -245,7 +245,7 @@ def main():
  cfgbytes=[p.read_bytes() for p in CONFIGS];cfghash=[hashlib.sha256(b).hexdigest() for b in cfgbytes];cfg=[json.loads(b) for b in cfgbytes]
  state_before=KRL.read_bytes();ks=json.loads(state_before);save(folder/'krl-state-before.json',ks)
  sql=export_sql();save(folder/'export.sql',sql);data=json.loads(db(sql,folder,'export'));save(folder/'export.json',data)
- before=w.canon(data['snapshot']);assert len(before['channels'])==8 and len(before['abilities'])==71
+ before=w.canon(data['snapshot']);assert len(before['channels'])==8 and len(before['abilities'])==72
  schema=data['schema'];assert schema['custom_triggers']==0 and len(schema['weights'])==2 and all(v['type']=='int8' for v in schema['weights'])
  current={c['id']:c['weight'] for c in before['channels']}
  # Old KRL STATE last_verified_weight is frozen historical (that file is no longer written).

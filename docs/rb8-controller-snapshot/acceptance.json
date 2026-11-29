@@ -1,9 +1,9 @@
 {
   "passed": true,
-  "manifest_sha256": "d2f0c23dfade8d796ca524a703fc86db49714c5e703dd637dbb9a7da124abdd3",
+  "manifest_sha256": "b420d393b7b6f1d33e8117f1cdb77c73176196279ec23795acbc05b65799ace1",
   "checks": [
-    "controller Python 9 tests (unknown alone no longer blocks ±6 increase; rescue/retry still blocks increase only; fault cap30 still applies on 10m and 1h paths; ±6 cap; KRL same independent layer; window ledger observational only)",
-    "isolated PostgreSQL17 runner builder 0/50 apply and conditional rollback (production_access false)",
+    "controller Python 10 tests (72-key allowlist includes [SWBS]-GPT-0.16 / default / gpt-6.1-terra; validate allows only [HL]-GPT-0.13 / default / gpt-6.1-terra enabled=False; other disables and extra keys still fail; SQL updates only weight; unknown alone no longer blocks ±6 increase; rescue/retry still blocks increase only; fault cap30 still applies on 10m and 1h paths; ±6 cap; KRL same independent layer; window ledger observational only)",
+    "isolated PostgreSQL17 runner builder 0/50 apply and conditional rollback (production_access false); 72-key allowlist and HL terra disable exception covered",
     "offline replay of round 108 export: [KRL]-GPT-0.13 30→36 (mapping 42, +6 cap, unknown=3, channel_fault=0); not 30, not 42, not 50; other 7 channels match official finals",
     "offline replay of round 107 export: [KRL]-GPT-0.13 30→36 (mapping 36, unknown=2, channel_fault=0)",
     "no production --apply in this amendment"
@@ -32,6 +32,14 @@
     "previous_manifest_sha256": "601dc550c3478eb5b9ef021ec7c05f590fa544e774bbeacd43e82c1d6315a2c9",
     "backup": "/workspace/ops/rb8-v2-20261125/unknown-unblock-20261126/backup-before-20261126-202209+0800"
   },
-  "controller_tests": 9,
-  "isolated_pg_passed": true
+  "controller_tests": 10,
+  "isolated_pg_passed": true,
+  "allowlist_amendment_t83s542": {
+    "at": "2026-11-29T16:35:00+08:00",
+    "authorized_by": "t83s542",
+    "summary": "Expand allowlist 71→72 with [SWBS]-GPT-0.16 / default / gpt-6.1-terra; narrow validate exception so [HL]-GPT-0.13 / default / gpt-6.1-terra may be enabled=False",
+    "previous_manifest_sha256": "d2f0c23dfade8d796ca524a703fc86db49714c5e703dd637dbb9a7da124abdd3",
+    "allowlist": "/workspace/ops/channel-weight-only/authorization/20261129-163500+0800-t83s542-authorized-72-ability-keys.json",
+    "backup": "/workspace/ops/rb8-v2-20261125/baseline-swbs-terra-72-20261129/"
+  }
 }

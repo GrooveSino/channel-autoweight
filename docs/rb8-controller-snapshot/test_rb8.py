@@ -105,7 +105,7 @@ class RB8Tests(unittest.TestCase):
   for c in b['channels']:c['models']='fixture'
   b=rb8.w.canon(b);target={c['id']:50 for c in b['channels']};target[26]=30
   after,sql,rollback=rb8.build_tx(b,target)
-  self.assertNotIn('SET priority',sql);self.assertNotIn('SET status',sql);self.assertEqual(len(after['abilities']),71)
+  self.assertNotIn('SET priority',sql);self.assertNotIn('SET status',sql);self.assertNotIn('SET enabled',sql);self.assertEqual(len(after['abilities']),72);self.assertEqual(len(after['abilities']),len(b['abilities']))
   for name in ['nan','extra','missing','disabled']:
    bad=copy.deepcopy(b);t=dict(target)
    if name=='nan':t[2]=math.nan
@@ -116,4 +116,41 @@ class RB8Tests(unittest.TestCase):
   txt=rb8.table(b,after,rb8.metrics([],1,self.p['ids']),self.p['profiles'])
   for line in txt.splitlines():
    if line.startswith('|'):self.assertEqual(line.count('|'),7)
+
+ def test_allowlist_72_and_authorized_disable_exception(self):
+  b=json.loads(rb8.w.BASE.read_text());b['database_identity']={'database':'newapi','system_identifier':rb8.w.EXPECTED_SYSTEM_IDENTIFIER}
+  for c in b['channels']:c['models']='fixture'
+  b=rb8.w.canon(b)
+  names={c['id']:c['name'] for c in b['channels']}
+  self.assertEqual(len(b['abilities']),72)
+  self.assertEqual(names[2],'[SWBS]-GPT-0.16');self.assertEqual(names[73],'[HL]-GPT-0.13')
+  self.assertTrue(any(a['channel_id']==2 and a['group']=='default' and a['model']=='gpt-6.1-terra' and a['enabled'] is True for a in b['abilities']))
+  self.assertTrue(any(a['channel_id']==73 and a['group']=='default' and a['model']=='gpt-6.1-terra' for a in b['abilities']))
+  target={c['id']:c['weight'] for c in b['channels']};target[2]=min(50,target[2]+1 if target[2]<50 else 49)
+  # Authorized exception: HL terra may be enabled=False; SWBS terra stays enabled=True.
+  ok=copy.deepcopy(b)
+  for a in ok['abilities']:
+   if names[a['channel_id']]=='[HL]-GPT-0.13' and a['group']=='default' and a['model']=='gpt-6.1-terra':
+    a['enabled']=False
+  after,sql,rollback=rb8.build_tx(ok,target)
+  self.assertTrue(any(a['channel_id']==2 and a['model']=='gpt-6.1-terra' and a['enabled'] is True for a in after['abilities']))
+  self.assertTrue(any(a['channel_id']==73 and a['model']=='gpt-6.1-terra' and a['enabled'] is False for a in after['abilities']))
+  for line in sql.splitlines():
+   if line.startswith('UPDATE '):
+    self.assertTrue(line.startswith('UPDATE channels SET weight=') or line.startswith('UPDATE abilities SET weight='))
+  self.assertNotIn('SET enabled',sql);self.assertNotIn('SET priority',sql);self.assertNotIn('SET status',sql)
+  self.assertNotIn('SET "group"',sql);self.assertNotIn('SET models',sql);self.assertNotIn('SET name',sql)
+  self.assertIn('SET weight=',sql)
+  # A different authorized ability disabled still fails.
+  bad=copy.deepcopy(b)
+  flipped=False
+  for a in bad['abilities']:
+   if not (names[a['channel_id']]=='[HL]-GPT-0.13' and a['group']=='default' and a['model']=='gpt-6.1-terra'):
+    a['enabled']=False;flipped=True;break
+  self.assertTrue(flipped)
+  with self.assertRaises(ValueError):rb8.build_tx(bad,target)
+  # Extra non-allowlisted key still fails.
+  extra=copy.deepcopy(ok);extra['abilities'].append(dict(ok['abilities'][0],model='unexpected-extra-model'))
+  with self.assertRaises(ValueError) as ctx:rb8.build_tx(extra,target)
+  self.assertIn('allowlist',str(ctx.exception).lower())
 if __name__=='__main__':unittest.main()

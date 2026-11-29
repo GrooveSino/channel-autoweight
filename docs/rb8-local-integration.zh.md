@@ -46,3 +46,5 @@ Go全包测试和vet通过；仓库Python10测试、控制器Python6测试通过
 2026-11-26 16:44（北京时间 UTC+8，pt79u）：已撤销 [KRL]-GPT-0.13 因配对/事故期 TTFT 基线不可识别而关闭上升分支的特殊锁。KRL 与其他 GPT 走同一独立层：映射 floor(50*q+.5)，单轮最多 ±6，不得一步跳到 50。窗账本仅观测。风险帽不变。
 
 2026-11-26 20:14（北京时间 UTC+8，pt80u）：unknown 不得再单独禁止上调。该修正对全部授权 GPT/CC 渠道一致生效，不造 KRL 专属锁。救援/retry 证据仍只能阻上调。风险帽仍适用：10 分钟确认渠道故障/有效空回复 ≥2，或 1 小时有效分母 ≥20 且故障 ≥2 且率 ≥5%，压到至多 30。正式 runner 在 `/workspace/ops/rb8-v2-20261125/rb8.py`；本仓库此分支只同步安全的控制器逻辑与政策说明，不含生产库身份、配置、授权清单或日志。本次修订未对生产执行 `--apply`。详见 `docs/rb8-unknown-alone-no-longer-blocks-increase-20261126.zh.md` 与 `docs/rb8-controller-snapshot/`。
+
+2026-11-29 16:35（北京时间 UTC+8，t83s542）：官方授权名单由 71 扩至 72，只增加已核实的 [SWBS]-GPT-0.16 / group=default / model=gpt-6.1-terra。`validate()` 仅允许 [HL]-GPT-0.13 / group=default / model=gpt-6.1-terra 为 enabled=False；其他授权键停用或出现名单外键仍失败。生成 SQL 仍只改 weight。正式 runner 在 `/workspace/ops/rb8-v2-20261125/rb8.py`；本仓库此分支只同步安全的控制器逻辑与政策说明，不含生产库身份、配置、授权清单或日志。本次修订未对生产执行 `--apply`。详见 `docs/rb8-allowlist-72-hl-terra-disable-exception-20261129.zh.md` 与 `docs/rb8-controller-snapshot/`。

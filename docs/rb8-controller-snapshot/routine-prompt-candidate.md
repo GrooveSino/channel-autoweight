@@ -7,11 +7,11 @@
 不要运行旧/workspace/ops/channel-weight-only/run_round.py（0–20），不要重放single-round50/execute50.py，不能把旧v5.01硬编码校验当新版成功。
 
 ## 精确生产权限
-仅channels.id 2/23/26/32/67/68/72/73及既有授权文件/workspace/ops/channel-weight-only/authorization/20261129-163500+0800-t83s542-authorized-72-ability-keys.json中的精确72个abilities键，只改weight整数0–50且两表同步。GPT优先级保持10，CC保持7，priority从不写。禁止任何status/enabled/group/model/name/key改动、创建删除渠道/abilities；不改主站应用、schema、服务、部署。停用渠道/用户软上限优先，范围/状态/键漂移停止不擅修正。严禁触碰#89、DS、Quna。不得新增探测或付费请求。SQL读取BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY，30s statement_timeout；不打印任何secret、提示词或原始content。
+仅channels.id 2/23/26/32/67/68/72/73及既有授权文件/workspace/ops/channel-weight-only/authorization/20261203-134700+0800-t85u-authorized-71-ability-keys.json中的精确71个abilities键，只改weight整数0–50且两表同步。GPT优先级保持10，CC保持7，priority从不写。禁止任何status/enabled/group/model/name/key改动、创建删除渠道/abilities；不改主站应用、schema、服务、部署。停用渠道/用户软上限优先，范围/状态/键漂移停止不擅修正。严禁触碰#89、DS、Quna。不得新增探测或付费请求。SQL读取BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY，30s statement_timeout；不打印任何secret、提示词或原始content。
 
 ## 每轮执行与证据
 1. 同/workspace/ops/channel-weight-only/round.lock非阻塞互斥；被占不抢锁不删锁，记录跳过告知父；UNCERTAIN存在绝不盲重试。单独KRL已暂停，若旧运行仍写状态或状态SHA变化则本轮停止。
-2. 正式入口校验manifest/验收、配置与用户softcaps、DB identity/真实schema无意外trigger、完整8渠72key。新STATE.json保存上次完整回读，若人工权重或不可变像漂移立刻停止，不覆盖；新配置也需父审查，不能自行更新基线。
+2. 正式入口校验manifest/验收、配置与用户softcaps、DB identity/真实schema无意外trigger、完整8渠71key。新STATE.json保存上次完整回读，若人工权重或不可变像漂移立刻停止，不覆盖；新配置也需父审查，不能自行更新基线。
 3. 最新1h统一去重日志生成GPT/CC表和独立判断；前2h仅为KRL非重叠窗衔接，不用昨日好表现抵消今天故障。firstpass实际评估窗/eligible event范围单独明确。
 4. second first-pass-v1目标是同预路由分层、随机首选请求在时限内获得可用结果的概率；必须成熟时间、可用性、首选/重试/粘性来源、完整同优先级候选顺序、固定Demand/SLO可验证。不具备就输出null/abstain，不能造random/Attempt=1/SLO或抄旧score。当前旧logs缺这些字段，部署会诚实调用新算法且8渠弃权；独立观察性参考另列，不得谎称已获得新算法因果分。
 5. [0,1]归一固定千分位、q映射floor(50*q+.5)，null不是0，NaN/Inf拒绝；固定尺度无每轮min-max强行拉伸；跨轮可比需要相同层和固定Demand/SLO。独立层同模型/stream/输出长度共同档比TTFT/校正耗时/平均端到端速率（权重.35/.35/.30，缺项重新归一），≥30真实成功、≥3token最大占比≤50%、共同支撑≥20且至少2指标，n/(n+50)向old/50收缩，正常最多±6；救援/retry证据只能阻上调；unknown不得再单独禁止上调。未满足保持原值而非编分。保存算法归一/映射、独立归一/映射、最终建议、实际完整回读，三者不混同。[KRL]-GPT-0.13 与其他GPT走同一套上述独立层，不得跳过±6一步到50。

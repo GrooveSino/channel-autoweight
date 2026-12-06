@@ -1,63 +1,33 @@
 {
   "passed": true,
-  "manifest_sha256": "cc0a7b396965b892ec279716f240b7c51f49d8d999a6d87106b931c7c9ab051f",
+  "manifest_sha256": "3086eef95915bfcfd309fbf416a54ffc87e8525246d7df41fe21a526d23d8524",
   "checks": [
-    "controller Python 10 tests (65-key allowlist includes [SWBS]-GPT-0.16 / default / gpt-6.1-terra; excludes deleted [SJ]-GPT-0.13 / channel 32 and [BL]-GPT-0.13 / default / codex-auto-review; validate allows only [HL]-GPT-0.13 / default / gpt-6.1-terra enabled=False; other disables and extra keys still fail; SQL updates only weight; unknown alone no longer blocks ±6 increase; rescue/retry still blocks increase only; fault cap30 still applies on 10m and 1h paths; ±6 cap; KRL same independent layer; window ledger observational only)",
-    "isolated PostgreSQL17 runner builder 0/50 apply and conditional rollback (production_access false); 65-key allowlist and HL terra disable exception covered",
-    "offline replay of round 108 export: [KRL]-GPT-0.13 30→36 (mapping 42, +6 cap, unknown=3, channel_fault=0); not 30, not 42, not 50; other channels match official finals (historical artifact retained)",
-    "offline replay of round 107 export: [KRL]-GPT-0.13 30→36 (mapping 36, unknown=2, channel_fault=0)",
-    "no production --apply in this amendment"
+    "controller Python 10 tests (57-key allowlist includes [SWBS]-GPT-0.16 / default / gpt-6.1-terra; excludes gpt-5.6-sol/terra and deleted [SJ]-GPT-0.13 / channel 32 and [BL]-GPT-0.13 / default / codex-auto-review; validate allows only [HL]-GPT-0.13 / default / gpt-6.1-terra enabled=False; other disables and extra keys still fail; SQL updates only weight; unknown alone no longer blocks ±6 increase; rescue/retry still blocks increase only; fault cap30 still applies on 10m and 1h paths; ±6 cap; KRL same independent layer; window ledger observational only)",
+    "isolated PostgreSQL17 weight_sql builder 0/50 apply+rollback, drift rejection, ability insertion rejection, HL terra disabled + SWBS terra enabled validate, production_access false",
+    "verify_install hashes and main_sha pin 88e0646",
+    "no production --apply / --preflight in this amendment"
   ],
-  "production_writes": false,
-  "post_first_round_hardening": "Explicit frt_version=2 required to confirm effective empty; otherwise unknown. Full controller+real Postgres tests rerun.",
-  "boundary_correction": {
-    "baseline": 48,
-    "interval": 10,
-    "next_review_at": 88,
-    "controller_tests": 7,
-    "isolated_pg_passed": true,
-    "no_second_apply": true
+  "python_tests": "test_rb8.py 10 ok",
+  "postgres_tests": {
+    "passed": true,
+    "tests": [
+      "real PostgreSQL17 unified runner builder 0 and 50 apply+rollback",
+      "exact unequal ability rollback",
+      "outside scope unchanged",
+      "concurrent drift rejected",
+      "ability insertion rejected",
+      "rollback external drift rejected",
+      "disabled/extra/missing/out-of-range rejected",
+      "allowlist 57 includes SWBS default gpt-6.1-terra, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
+      "HL terra disabled plus SWBS terra enabled validate and weight-only SQL",
+      "other disabled ability rejected"
+    ],
+    "production_access": false,
+    "root": "/tmp/weight-only-test-2za2iowl"
   },
-  "policy_amendment": {
-    "at": "2026-11-26T16:44:00+08:00",
-    "authorized_by": "pt79u",
-    "summary": "Revoke KRL special rise lock; same independent layer as other GPT channels",
-    "previous_manifest_sha256": "c30cc3420bdecce35f96132119cb1fa9e171a0df7dd899c5d10e6d50695df0b6",
-    "backup": "/workspace/ops/rb8-v2-20261125/krl-unlock-normal-logic-20261126/backup-before-20261126-165031+0800"
-  },
-  "policy_amendment_pt80u": {
-    "at": "2026-11-26T20:14:00+08:00",
-    "authorized_by": "pt80u",
-    "summary": "Unknown alone no longer blocks increases on any GPT/CC channel; rescue/retry may only block increases; fault cap30 and ±6 remain",
-    "previous_manifest_sha256": "601dc550c3478eb5b9ef021ec7c05f590fa544e774bbeacd43e82c1d6315a2c9",
-    "backup": "/workspace/ops/rb8-v2-20261125/unknown-unblock-20261126/backup-before-20261126-202209+0800"
-  },
-  "controller_tests": 10,
-  "isolated_pg_passed": true,
-  "allowlist_amendment_t83s542": {
-    "at": "2026-11-29T16:35:00+08:00",
-    "authorized_by": "t83s542",
-    "summary": "Expand allowlist 71→72 with [SWBS]-GPT-0.16 / default / gpt-6.1-terra; narrow validate exception so [HL]-GPT-0.13 / default / gpt-6.1-terra may be enabled=False",
-    "previous_manifest_sha256": "d2f0c23dfade8d796ca524a703fc86db49714c5e703dd637dbb9a7da124abdd3",
-    "allowlist": "/workspace/ops/channel-weight-only/authorization/20261129-163500+0800-t83s542-authorized-72-ability-keys.json",
-    "backup": "/workspace/ops/rb8-v2-20261125/baseline-swbs-terra-72-20261129/"
-  },
-  "allowlist_amendment_t85u": {
-    "at": "2026-12-03T13:47:00+08:00",
-    "authorized_by": "t85u",
-    "summary": "Shrink allowlist 72→71 by removing the intentionally deleted [BL]-GPT-0.13 / default / codex-auto-review; keep [SWBS]-GPT-0.16 / default / gpt-6.1-terra; keep narrow validate exception so [HL]-GPT-0.13 / default / gpt-6.1-terra may be enabled=False",
-    "previous_manifest_sha256": "b420d393b7b6f1d33e8117f1cdb77c73176196279ec23795acbc05b65799ace1",
-    "allowlist": "/workspace/ops/channel-weight-only/authorization/20261203-134700+0800-t85u-authorized-71-ability-keys.json",
-    "allowlist_sha256": "78ab18f6d6ee148198c3b8a305eb6781fd9ed8ea8ea89ab800bbce65d0413b83",
-    "backup": "/workspace/ops/rb8-v2-20261125/baseline-bl-codex-review-71-20261203"
-  },
-  "allowlist_amendment_sj_removed_20261206": {
-    "at": "2026-12-06T19:16:42+08:00",
-    "authorized_by": "Groove via 主站总领; Leader readonly confirm",
-    "summary": "Shrink allowlist 71→65 by removing deleted [SJ]-GPT-0.13 (channel id 32) and all 6 of its ability keys; drop id 32 from policy scope; keep [SWBS]-GPT-0.16 / default / gpt-6.1-terra; keep narrow validate exception so [HL]-GPT-0.13 / default / gpt-6.1-terra may be enabled=False; do not remove GPT-5.6-sol/terra names tonight",
-    "previous_manifest_sha256": "6bcdd351a1ab9142fb5d1350daed7ad60bb3bd978779dce4615809c5b3389674",
-    "allowlist": "/workspace/ops/channel-weight-only/authorization/20261206-191642+0800-sj-removed-authorized-65-ability-keys.json",
-    "allowlist_sha256": "973cb174d6f0f90d1fd475ddb8e72a70bdc87183dc46c5c33f73271425162b2f",
-    "backup": "/workspace/ops/rb8-v2-20261125/baseline-sj-removed-65-20261206"
-  }
+  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261207-044506+0800-gpt56-removed-authorized-57-ability-keys.json",
+  "allowlist_sha256": "5024a47e4aa20d8233c8e49099dd7b02dee0dbc92fc0160a1d3f39b444a28ebe",
+  "previous_allowlist_sha256": "973cb174d6f0f90d1fd475ddb8e72a70bdc87183dc46c5c33f73271425162b2f",
+  "amendment": "t90s698 65→57 drop gpt-5.6-sol/terra only",
+  "main_sha_pin": "88e0646ff79d8b99e27164c6ae6267aa505a234b"
 }

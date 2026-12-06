@@ -10,3 +10,7 @@
 ## 2026-12-06 allowlist 71→65
 
 See [ALLOWLIST-65-DROP-SJ-GPT-0.13.md](./ALLOWLIST-65-DROP-SJ-GPT-0.13.md). Production deleted `[SJ]-GPT-0.13` (id 32); official allowlist is now 65 keys / 7 channels. `verify_install()` still pins `main_sha` to `88e0646`. Manifest SHA256 `cc0a7b396965b892ec279716f240b7c51f49d8d999a6d87106b931c7c9ab051f`.
+
+## 2026-12-07 t90s698
+
+Allowlist 65→57: drop only gpt-5.6-sol / gpt-5.6-terra on SWBS/BL/KRL/HL. Keep SWBS gpt-6.1-terra and HL gpt-6.1-terra enabled=False exception. No production --apply. See ALLOWLIST-57-DROP-GPT-5.6-SOL-TERRA.md.

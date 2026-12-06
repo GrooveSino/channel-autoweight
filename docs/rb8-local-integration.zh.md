@@ -54,3 +54,7 @@ Go全包测试和vet通过；仓库Python10测试、控制器Python6测试通过
 ## 2026-12-06
 
 生产删除 `[SJ]-GPT-0.13`（#32）后，授权名单与控制器范围收缩为 7 渠 / 65 键；详见 `docs/rb8-controller-snapshot/ALLOWLIST-65-DROP-SJ-GPT-0.13.md`。正式入口不变；本修订未跑生产 `--apply`。
+
+## 2026-12-07 65→57（t90s698）
+
+因生产已下架 GPT-5.6-sol/terra，正式 allowlist 与控制器断言改为 7 渠 57 键；保留 SWBS terra 与 HL terra 禁用例外；不中途 --apply。详见 `rb8-allowlist-57-drop-gpt-5.6-sol-terra-20261207.zh.md`。

@@ -1,4 +1,4 @@
-test_allowlist_71_and_authorized_disable_exception (__main__.RB8Tests.test_allowlist_71_and_authorized_disable_exception) ... ok
+test_allowlist_65_and_authorized_disable_exception (__main__.RB8Tests.test_allowlist_65_and_authorized_disable_exception) ... ok
 test_disparity_and_missing (__main__.RB8Tests.test_disparity_and_missing) ... ok
 test_exact_scope_and_six_columns (__main__.RB8Tests.test_exact_scope_and_six_columns) ... ok
 test_fault_cap30_still_applies_with_unknown (__main__.RB8Tests.test_fault_cap30_still_applies_with_unknown) ... ok
@@ -10,6 +10,6 @@ test_original_48_based_review_boundaries (__main__.RB8Tests.test_original_48_bas
 test_unknown_alone_does_not_block_increase_and_step_cap (__main__.RB8Tests.test_unknown_alone_does_not_block_increase_and_step_cap) ... ok
 
 ----------------------------------------------------------------------
-Ran 10 tests in 0.033s
+Ran 10 tests in 0.027s
 
 OK

@@ -7,7 +7,7 @@
 不要运行旧/workspace/ops/channel-weight-only/run_round.py（0–20），不要重放single-round50/execute50.py，不能把旧v5.01硬编码校验当新版成功。
 
 ## 精确生产权限
-仅channels.id 2/23/26/32/67/68/72/73及既有授权文件/workspace/ops/channel-weight-only/authorization/20261203-134700+0800-t85u-authorized-71-ability-keys.json中的精确71个abilities键，只改weight整数0–50且两表同步。GPT优先级保持10，CC保持7，priority从不写。禁止任何status/enabled/group/model/name/key改动、创建删除渠道/abilities；不改主站应用、schema、服务、部署。停用渠道/用户软上限优先，范围/状态/键漂移停止不擅修正。严禁触碰#89、DS、Quna。不得新增探测或付费请求。SQL读取BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY，30s statement_timeout；不打印任何secret、提示词或原始content。
+仅channels.id 2/23/26/67/68/72/73及既有授权文件/workspace/ops/channel-weight-only/authorization/20261206-191642+0800-sj-removed-authorized-65-ability-keys.json中的精确65个abilities键，只改weight整数0–50且两表同步。GPT优先级保持10，CC保持7，priority从不写。禁止任何status/enabled/group/model/name/key改动、创建删除渠道/abilities；不改主站应用、schema、服务、部署。停用渠道/用户软上限优先，范围/状态/键漂移停止不擅修正。严禁触碰#89、DS、Quna。不得新增探测或付费请求。SQL读取BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY，30s statement_timeout；不打印任何secret、提示词或原始content。
 
 ## 每轮执行与证据
 1. 同/workspace/ops/channel-weight-only/round.lock非阻塞互斥；被占不抢锁不删锁，记录跳过告知父；UNCERTAIN存在绝不盲重试。单独KRL已暂停，若旧运行仍写状态或状态SHA变化则本轮停止。

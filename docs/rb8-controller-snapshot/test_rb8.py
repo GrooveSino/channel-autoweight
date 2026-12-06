@@ -14,7 +14,7 @@ class RB8Tests(unittest.TestCase):
  def row(self,cid,i,lat):
   return {'id':cid*10000+i,'created_at':10000-i,'type':2,'channel_id':cid,'rid':str(cid)+'-'+str(i),'has_rid':True,'tok':str(i%5),'ct':500,'pt':100,'model_name':'same','is_stream':True,'use_time':lat,'ttft':lat/4,'class':'success','error_class':None}
  def test_disparity_and_missing(self):
-  rows=[self.row(c,i,lat) for c,lat in [(2,8),(23,32),(26,8),(32,16),(73,8),(67,8),(68,16),(72,24)] for i in range(80)]
+  rows=[self.row(c,i,lat) for c,lat in [(2,8),(23,32),(26,8),(73,8),(67,8),(68,16),(72,24)] for i in range(80)]
   current={cid:40 for cid in self.p['ids']};current[26]=30
   ms=rb8.metrics(rows,10001,self.p['ids']);target,r=rb8.independent(ms,rows,current,self.p,10001)
   self.assertGreater(target[2],target[23])
@@ -46,7 +46,7 @@ class RB8Tests(unittest.TestCase):
   prior={'krl_consumed_windows':v['consumed_windows'],'krl_last_window_end':v['last_consumed_window_end']}
   v2=rb8.krl_windows([],5400,source,prior);self.assertEqual(len(v2['consumed_windows']),3);self.assertIsNone(v2['consumed_windows'][-1]['pairs']);self.assertIsNone(v2['consumed_windows'][-1]['degradation_baseline'])
  def test_unknown_alone_does_not_block_increase_and_step_cap(self):
-  rows=[self.row(c,i,lat) for c,lat in [(2,8),(23,32),(26,8),(32,16),(73,8),(67,8),(68,16),(72,24)] for i in range(80)]
+  rows=[self.row(c,i,lat) for c,lat in [(2,8),(23,32),(26,8),(73,8),(67,8),(68,16),(72,24)] for i in range(80)]
   current={cid:40 for cid in self.p['ids']};current[26]=30
   # Locked 108-round scenario: unknown>0, channel_fault=0, mapping>current -> ±6 up, not hold 30, not jump to mapping/50.
   unknown=self.row(26,999,8);unknown.update(type=5,ct=0,error_class='unknown',**{'class':'unknown'});rows_u=rows+[unknown]
@@ -78,7 +78,7 @@ class RB8Tests(unittest.TestCase):
  def test_fault_cap30_still_applies_with_unknown(self):
   # Risk cap must still press to at most 30 when confirmed channel faults meet the threshold.
   current={cid:44 for cid in self.p['ids']};current[26]=32
-  rows=[self.row(c,i,lat) for c,lat in [(2,8),(23,32),(26,8),(32,16),(73,8),(67,8),(68,16),(72,24)] for i in range(80)]
+  rows=[self.row(c,i,lat) for c,lat in [(2,8),(23,32),(26,8),(73,8),(67,8),(68,16),(72,24)] for i in range(80)]
   faults=[]
   for i in range(3):
    r=self.row(26,80+i,10);r.update(type=5,ct=0,error_class='channel',created_at=10001-10-i,**{'class':'channel_fault'});faults.append(r)
@@ -105,7 +105,7 @@ class RB8Tests(unittest.TestCase):
   for c in b['channels']:c['models']='fixture'
   b=rb8.w.canon(b);target={c['id']:50 for c in b['channels']};target[26]=30
   after,sql,rollback=rb8.build_tx(b,target)
-  self.assertNotIn('SET priority',sql);self.assertNotIn('SET status',sql);self.assertNotIn('SET enabled',sql);self.assertEqual(len(after['abilities']),71);self.assertEqual(len(after['abilities']),len(b['abilities']))
+  self.assertNotIn('SET priority',sql);self.assertNotIn('SET status',sql);self.assertNotIn('SET enabled',sql);self.assertEqual(len(after['abilities']),65);self.assertEqual(len(after['abilities']),len(b['abilities']))
   for name in ['nan','extra','missing','disabled']:
    bad=copy.deepcopy(b);t=dict(target)
    if name=='nan':t[2]=math.nan
@@ -117,16 +117,18 @@ class RB8Tests(unittest.TestCase):
   for line in txt.splitlines():
    if line.startswith('|'):self.assertEqual(line.count('|'),7)
 
- def test_allowlist_71_and_authorized_disable_exception(self):
+ def test_allowlist_65_and_authorized_disable_exception(self):
   b=json.loads(rb8.w.BASE.read_text());b['database_identity']={'database':'newapi','system_identifier':rb8.w.EXPECTED_SYSTEM_IDENTIFIER}
   for c in b['channels']:c['models']='fixture'
   b=rb8.w.canon(b)
   names={c['id']:c['name'] for c in b['channels']}
-  self.assertEqual(len(b['abilities']),71)
+  self.assertEqual(len(b['abilities']),65)
   self.assertEqual(names[2],'[SWBS]-GPT-0.16');self.assertEqual(names[73],'[HL]-GPT-0.13');self.assertEqual(names[23],'[BL]-GPT-0.13')
+  self.assertNotIn(32, names)
   self.assertTrue(any(a['channel_id']==2 and a['group']=='default' and a['model']=='gpt-6.1-terra' and a['enabled'] is True for a in b['abilities']))
   self.assertTrue(any(a['channel_id']==73 and a['group']=='default' and a['model']=='gpt-6.1-terra' for a in b['abilities']))
   self.assertFalse(any(a['channel_id']==23 and a['group']=='default' and a['model']=='codex-auto-review' for a in b['abilities']))
+  self.assertFalse(any(a['channel_id']==32 for a in b['abilities']))
   target={c['id']:c['weight'] for c in b['channels']};target[2]=min(50,target[2]+1 if target[2]<50 else 49)
   # Authorized exception: HL terra may be enabled=False; SWBS terra stays enabled=True.
   ok=copy.deepcopy(b)

@@ -50,3 +50,7 @@ Go全包测试和vet通过；仓库Python10测试、控制器Python6测试通过
 2026-11-29 16:35（北京时间 UTC+8，t83s542）：官方授权名单由 71 扩至 72，只增加已核实的 [SWBS]-GPT-0.16 / group=default / model=gpt-6.1-terra。`validate()` 仅允许 [HL]-GPT-0.13 / group=default / model=gpt-6.1-terra 为 enabled=False；其他授权键停用或出现名单外键仍失败。生成 SQL 仍只改 weight。正式 runner 在 `/workspace/ops/rb8-v2-20261125/rb8.py`；本仓库此分支只同步安全的控制器逻辑与政策说明，不含生产库身份、配置、授权清单或日志。本次修订未对生产执行 `--apply`。详见 `docs/rb8-allowlist-72-hl-terra-disable-exception-20261129.zh.md` 与 `docs/rb8-controller-snapshot/`。
 
 2026-12-03 13:47（北京时间 UTC+8，t85u）：官方授权名单由 72 收缩为 71，只去掉已有意删除的 [BL]-GPT-0.13 / group=default / model=codex-auto-review。必须保留 [SWBS]-GPT-0.16 / default / gpt-6.1-terra。`validate()` 仍只允许 [HL]-GPT-0.13 / group=default / model=gpt-6.1-terra 为 enabled=False；其他授权键停用或出现名单外键仍失败。生成 SQL 仍只改 weight。正式 runner 在 `/workspace/ops/rb8-v2-20261125/rb8.py`；本仓库此分支只同步安全的控制器逻辑与政策说明，不含生产库身份、配置、授权清单或日志。本次修订未对生产执行 `--apply`。详见 `docs/rb8-allowlist-71-drop-bl-codex-auto-review-20261203.zh.md` 与 `docs/rb8-controller-snapshot/`。
+
+## 2026-12-06
+
+生产删除 `[SJ]-GPT-0.13`（#32）后，授权名单与控制器范围收缩为 7 渠 / 65 键；详见 `docs/rb8-controller-snapshot/ALLOWLIST-65-DROP-SJ-GPT-0.13.md`。正式入口不变；本修订未跑生产 `--apply`。

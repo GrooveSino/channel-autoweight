@@ -1,11 +1,13 @@
 {
   "passed": true,
-  "manifest_sha256": "3086eef95915bfcfd309fbf416a54ffc87e8525246d7df41fe21a526d23d8524",
+  "manifest_sha256": "a7a3acf9457752fe16897a7f1ea6f91b6639173b789c1e3b0fd0676e9b8451e7",
   "checks": [
-    "controller Python 10 tests (57-key allowlist includes [SWBS]-GPT-0.16 / default / gpt-6.1-terra; excludes gpt-5.6-sol/terra and deleted [SJ]-GPT-0.13 / channel 32 and [BL]-GPT-0.13 / default / codex-auto-review; validate allows only [HL]-GPT-0.13 / default / gpt-6.1-terra enabled=False; other disables and extra keys still fail; SQL updates only weight; unknown alone no longer blocks ±6 increase; rescue/retry still blocks increase only; fault cap30 still applies on 10m and 1h paths; ±6 cap; KRL same independent layer; window ledger observational only)",
-    "isolated PostgreSQL17 weight_sql builder 0/50 apply+rollback, drift rejection, ability insertion rejection, HL terra disabled + SWBS terra enabled validate, production_access false",
+    "controller Python 10 tests (55-key live allowlist: 8 channels including #101 [HL]-GPT-0.16; the 9 disappeared CC keys claude-haiku-4-5/claude-opus-4-8/claude-sonnet-4-6 on #67/#68/#72 are not in the expected set; validate allows [HL]-GPT-0.13 and [HL]-GPT-0.16 default gpt-6.1-terra enabled=False)",
+    "isolated PostgreSQL17 weight_sql builder 0/50 apply+rollback, drift rejection, ability insertion rejection, production_access false",
     "verify_install hashes and main_sha pin 88e0646",
-    "no production --apply / --preflight in this amendment"
+    "no production --apply in this amendment; next scheduled 90-minute run is the first write attempt",
+    "policy components e2e_tps 0.50, ttft 0.25, matched_e2e 0.25",
+    "report rate column also shows gpt-6.2-sol TPS for the same monitoring window"
   ],
   "python_tests": "test_rb8.py 10 ok",
   "postgres_tests": {
@@ -25,9 +27,9 @@
     "production_access": false,
     "root": "/tmp/weight-only-test-2za2iowl"
   },
-  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261207-044506+0800-gpt56-removed-authorized-57-ability-keys.json",
-  "allowlist_sha256": "5024a47e4aa20d8233c8e49099dd7b02dee0dbc92fc0160a1d3f39b444a28ebe",
-  "previous_allowlist_sha256": "973cb174d6f0f90d1fd475ddb8e72a70bdc87183dc46c5c33f73271425162b2f",
-  "amendment": "t90s698 65→57 drop gpt-5.6-sol/terra only",
+  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261209-232000+0800-live55-include-101-ability-keys.json",
+  "allowlist_sha256": "116381589332b11fe20a7ba03219a3d45732215016b43615aef41d441e9cb14c",
+  "previous_allowlist_sha256": "5024a47e4aa20d8233c8e49099dd7b02dee0dbc92fc0160a1d3f39b444a28ebe",
+  "amendment": "t101u restore 90m: align expected scope to live 8 channels / 55 abilities including #101; TPS component 0.50; table shows gpt-6.2-sol TPS",
   "main_sha_pin": "88e0646ff79d8b99e27164c6ae6267aa505a234b"
 }

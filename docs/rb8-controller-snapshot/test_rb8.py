@@ -105,7 +105,7 @@ class RB8Tests(unittest.TestCase):
   for c in b['channels']:c['models']='fixture'
   b=rb8.w.canon(b);target={c['id']:50 for c in b['channels']};target[26]=30
   after,sql,rollback=rb8.build_tx(b,target)
-  self.assertNotIn('SET priority',sql);self.assertNotIn('SET status',sql);self.assertNotIn('SET enabled',sql);self.assertEqual(len(after['abilities']),55);self.assertEqual(len(after['abilities']),len(b['abilities']))
+  self.assertNotIn('SET priority',sql);self.assertNotIn('SET status',sql);self.assertNotIn('SET enabled',sql);self.assertEqual(len(after['abilities']),64);self.assertEqual(len(after['abilities']),len(b['abilities']))
   for name in ['nan','extra','missing','disabled']:
    bad=copy.deepcopy(b);t=dict(target)
    if name=='nan':t[2]=math.nan
@@ -117,12 +117,12 @@ class RB8Tests(unittest.TestCase):
   for line in txt.splitlines():
    if line.startswith('|'):self.assertEqual(line.count('|'),7)
 
- def test_allowlist_55_and_authorized_disable_exception(self):
+ def test_allowlist_64_and_authorized_disable_exception(self):
   b=json.loads(rb8.w.BASE.read_text());b['database_identity']={'database':'newapi','system_identifier':rb8.w.EXPECTED_SYSTEM_IDENTIFIER}
   for c in b['channels']:c['models']='fixture'
   b=rb8.w.canon(b)
   names={c['id']:c['name'] for c in b['channels']}
-  self.assertEqual(len(b['abilities']),55)
+  self.assertEqual(len(b['abilities']),64)
   self.assertFalse(any(a['model'] in ('gpt-5.6-sol','gpt-5.6-terra') for a in b['abilities']))
   self.assertEqual(names[2],'[SWBS]-GPT-0.16');self.assertEqual(names[73],'[HL]-GPT-0.13');self.assertEqual(names[23],'[BL]-GPT-0.13')
   self.assertNotIn(32, names)
@@ -130,6 +130,9 @@ class RB8Tests(unittest.TestCase):
   self.assertTrue(any(a['channel_id']==73 and a['group']=='default' and a['model']=='gpt-6.1-terra' for a in b['abilities']))
   self.assertFalse(any(a['channel_id']==23 and a['group']=='default' and a['model']=='codex-auto-review' for a in b['abilities']))
   self.assertFalse(any(a['channel_id']==32 for a in b['abilities']))
+  for cid,models in ((67,('claude-haiku-4-5','claude-opus-4-8','claude-sonnet-4-6')),(68,('claude-haiku-4-5','claude-opus-4-8','claude-sonnet-4-6')),(72,('claude-haiku-4-5','claude-opus-4-8','claude-sonnet-4-6'))):
+   for model in models:
+    self.assertTrue(any(a['channel_id']==cid and a['group']=='default' and a['model']==model and a['enabled'] is True for a in b['abilities']))
   target={c['id']:c['weight'] for c in b['channels']};target[2]=min(50,target[2]+1 if target[2]<50 else 49)
   # Authorized exception: HL terra may be enabled=False; SWBS terra stays enabled=True.
   ok=copy.deepcopy(b)

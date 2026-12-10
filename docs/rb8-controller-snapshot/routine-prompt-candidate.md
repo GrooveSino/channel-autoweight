@@ -42,3 +42,5 @@ Groove已于2026-11-26 16:44（北京时间，pt79u）明确批准：30只是当
 
 2026-12-07 04:42（北京时间）授权收缩（t90s698）：因生产已下架 GPT-5.6-sol / gpt-5.6-terra，官方名单由 65 键收到 57 键，只去掉 SWBS/BL/KRL/HL 上这 8 个权能；保留 [SWBS]-GPT-0.16 / default / gpt-6.1-terra 与 [HL]-GPT-0.13 / default / gpt-6.1-terra（后者仍为唯一 enabled=False 例外）；不动其它渠；不中途 --apply / --preflight。按原 90 分钟时刻恢复调权。修订前完整备份见 baseline-5.6-removed-57-20261207/。旧 65 键授权文件保留不改写。
 当前部署 manifest SHA256：3086eef95915bfcfd309fbf416a54ffc87e8525246d7df41fe21a526d23d8524（t90s698 65→57；main_sha 仍钉 88e0646）。
+
+2026-12-10 16:08（北京时间）授权扩展（t101s809）：生产上重新出现的 9 个 CC 旧模型权能纳入正式期望名单，期望范围由 8 渠 / 55 权能改为 8 渠 / 64 权能。新增键为 #67/#68/#72 的 default / claude-haiku-4-5、claude-opus-4-8、claude-sonnet-4-6（均 enabled=True）。旧 55 键授权文件保留不改写。新名单：/workspace/ops/channel-weight-only/authorization/20261210-1608+0800-live64-restore-cc9-ability-keys.json（SHA256 2c3a2dda2d2e985077657c7d42ef6c509318d05740c0e85a67944c7c98e9406d）。validate() 仍允许 [HL]-GPT-0.13 与 [HL]-GPT-0.16 的 default / gpt-6.1-terra 为 enabled=False；不擅自启停。STATE 快照已对齐含这 9 键与三条 CC channels.models 漂移的生产只读像。不中途 --apply / --preflight；按原 90 分钟时刻恢复调权。修订前完整备份见 baseline-cc9-restored-64-20261210/。

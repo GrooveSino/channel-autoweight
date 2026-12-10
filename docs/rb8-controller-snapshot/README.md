@@ -14,3 +14,7 @@ See [ALLOWLIST-65-DROP-SJ-GPT-0.13.md](./ALLOWLIST-65-DROP-SJ-GPT-0.13.md). Prod
 ## 2026-12-07 t90s698
 
 Allowlist 65→57: drop only gpt-5.6-sol / gpt-5.6-terra on SWBS/BL/KRL/HL. Keep SWBS gpt-6.1-terra and HL gpt-6.1-terra enabled=False exception. No production --apply. See ALLOWLIST-57-DROP-GPT-5.6-SOL-TERRA.md.
+
+## 2026-12-10 allowlist 55→64
+
+See [../rb8-allowlist-64-restore-cc9-20261210.zh.md](../rb8-allowlist-64-restore-cc9-20261210.zh.md). Production again has the nine CC old-model abilities on #67/#68/#72; official allowlist is now 64 keys / 8 channels. `verify_install()` still pins `main_sha` to `88e0646`.

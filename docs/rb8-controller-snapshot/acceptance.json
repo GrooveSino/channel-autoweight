@@ -1,11 +1,11 @@
 {
   "passed": true,
-  "manifest_sha256": "a7a3acf9457752fe16897a7f1ea6f91b6639173b789c1e3b0fd0676e9b8451e7",
+  "manifest_sha256": "168942a0c2b0d1dffe2428da87e357681e571e0a4fbc731fcab39de50099f284",
   "checks": [
-    "controller Python 10 tests (55-key live allowlist: 8 channels including #101 [HL]-GPT-0.16; the 9 disappeared CC keys claude-haiku-4-5/claude-opus-4-8/claude-sonnet-4-6 on #67/#68/#72 are not in the expected set; validate allows [HL]-GPT-0.13 and [HL]-GPT-0.16 default gpt-6.1-terra enabled=False)",
+    "controller Python 10 tests (64-key live allowlist: 8 channels including #101 [HL]-GPT-0.16; the 9 restored CC keys claude-haiku-4-5/claude-opus-4-8/claude-sonnet-4-6 on #67/#68/#72 are in the expected set; validate allows [HL]-GPT-0.13 and [HL]-GPT-0.16 default gpt-6.1-terra enabled=False)",
     "isolated PostgreSQL17 weight_sql builder 0/50 apply+rollback, drift rejection, ability insertion rejection, production_access false",
     "verify_install hashes and main_sha pin 88e0646",
-    "no production --apply in this amendment; next scheduled 90-minute run is the first write attempt",
+    "no production --apply in this amendment; next scheduled 90-minute run is the first write attempt after scope restore",
     "policy components e2e_tps 0.50, ttft 0.25, matched_e2e 0.25",
     "report rate column also shows gpt-6.2-sol TPS for the same monitoring window"
   ],
@@ -20,16 +20,16 @@
       "ability insertion rejected",
       "rollback external drift rejected",
       "disabled/extra/missing/out-of-range rejected",
-      "allowlist 57 includes SWBS default gpt-6.1-terra, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
+      "allowlist 64 includes SWBS default gpt-6.1-terra and nine restored CC old models, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
       "HL terra disabled plus SWBS terra enabled validate and weight-only SQL",
       "other disabled ability rejected"
     ],
     "production_access": false,
-    "root": "/tmp/weight-only-test-2za2iowl"
+    "root": "/tmp/weight-only-test-pjvrypkb"
   },
-  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261209-232000+0800-live55-include-101-ability-keys.json",
-  "allowlist_sha256": "116381589332b11fe20a7ba03219a3d45732215016b43615aef41d441e9cb14c",
-  "previous_allowlist_sha256": "5024a47e4aa20d8233c8e49099dd7b02dee0dbc92fc0160a1d3f39b444a28ebe",
-  "amendment": "t101u restore 90m: align expected scope to live 8 channels / 55 abilities including #101; TPS component 0.50; table shows gpt-6.2-sol TPS",
+  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261210-1608+0800-live64-restore-cc9-ability-keys.json",
+  "allowlist_sha256": "2c3a2dda2d2e985077657c7d42ef6c509318d05740c0e85a67944c7c98e9406d",
+  "previous_allowlist_sha256": "116381589332b11fe20a7ba03219a3d45732215016b43615aef41d441e9cb14c",
+  "amendment": "t101s809 restore CC9: expand expected scope to live 8 channels / 64 abilities; STATE rebase for models+9 abilities; no mid-cycle --apply",
   "main_sha_pin": "88e0646ff79d8b99e27164c6ae6267aa505a234b"
 }

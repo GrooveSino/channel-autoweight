@@ -69,15 +69,17 @@ try:
   try: w.validate(bad,rr)
   except ValueError: pass
   else: raise AssertionError(case)
- # 64-key allowlist (9 CC old models restored; gpt-5.6-sol/terra removed; SJ channel 32 still excluded) and narrow HL terra disable exception (in-memory validate; no production writes).
+ # 69-key allowlist (5 gpt-6.3-astra added; 9 CC old models kept; gpt-5.6-sol/terra removed; SJ channel 32 still excluded) and narrow HL terra disable exception (in-memory validate; no production writes).
  names={c['id']:c['name'] for c in s['channels']}
- assert len(b['abilities'])==64
+ assert len(b['abilities'])==69
  assert not any(a['model'] in ('gpt-5.6-sol','gpt-5.6-terra') for a in b['abilities'])
  assert names[2]=='[SWBS]-GPT-0.16' and names[73]=='[HL]-GPT-0.13' and names[23]=='[BL]-GPT-0.13'
  assert any(a['channel_id']==2 and a['group']=='default' and a['model']=='gpt-6.1-terra' and a['enabled'] is True for a in b['abilities'])
  assert not any(a['channel_id']==23 and a['group']=='default' and a['model']=='codex-auto-review' for a in b['abilities'])
  assert not any(a['channel_id']==32 for a in b['abilities'])
  assert not any(c['id']==32 for c in b['channels'])
+ for cid in (2,23,26,73,101):
+  assert any(a['channel_id']==cid and a['group']=='default' and a['model']=='gpt-6.3-astra' and a['enabled'] is True and a['priority']==10 for a in b['abilities'])
  ok=copy.deepcopy(s)
  for a in ok['abilities']:
   if names[a['channel_id']]=='[HL]-GPT-0.13' and a['group']=='default' and a['model']=='gpt-6.1-terra':
@@ -106,6 +108,6 @@ try:
  try: w.validate(other,rs)
  except ValueError: pass
  else: raise AssertionError('other disabled ability accepted')
- print(json.dumps({'passed':True,'tests':['real PostgreSQL17 unified runner builder 0 and 50 apply+rollback','exact unequal ability rollback','outside scope unchanged','concurrent drift rejected','ability insertion rejected','rollback external drift rejected','disabled/extra/missing/out-of-range rejected','allowlist 64 includes SWBS default gpt-6.1-terra and nine restored CC old models, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review','HL terra disabled plus SWBS terra enabled validate and weight-only SQL','other disabled ability rejected'],'production_access':False,'root':str(root)},ensure_ascii=False))
+ print(json.dumps({'passed':True,'tests':['real PostgreSQL17 unified runner builder 0 and 50 apply+rollback','exact unequal ability rollback','outside scope unchanged','concurrent drift rejected','ability insertion rejected','rollback external drift rejected','disabled/extra/missing/out-of-range rejected','allowlist 69 includes SWBS default gpt-6.1-terra, nine restored CC old models, and five gpt-6.3-astra, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review','HL terra disabled plus SWBS terra enabled validate and weight-only SQL','other disabled ability rejected'],'production_access':False,'root':str(root)},ensure_ascii=False))
 finally:
  subprocess.run([str(PG/'pg_ctl'),'-D',str(root/'data'),'-m','fast','-w','stop'],capture_output=True)

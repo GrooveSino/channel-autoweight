@@ -1,11 +1,11 @@
 {
   "passed": true,
-  "manifest_sha256": "168942a0c2b0d1dffe2428da87e357681e571e0a4fbc731fcab39de50099f284",
+  "manifest_sha256": "30f687b89bd8fdb920e84552e11c4ad840a2e6b7a48f084fbea404c7b5b399a5",
   "checks": [
-    "controller Python 10 tests (64-key live allowlist: 8 channels including #101 [HL]-GPT-0.16; the 9 restored CC keys claude-haiku-4-5/claude-opus-4-8/claude-sonnet-4-6 on #67/#68/#72 are in the expected set; validate allows [HL]-GPT-0.13 and [HL]-GPT-0.16 default gpt-6.1-terra enabled=False)",
+    "controller Python 10 tests (69-key live allowlist: 8 channels including #101 [HL]-GPT-0.16; five gpt-6.3-astra keys on #2/#23/#26/#73/#101; the 9 restored CC keys remain; validate allows [HL]-GPT-0.13 and [HL]-GPT-0.16 default gpt-6.1-terra enabled=False)",
     "isolated PostgreSQL17 weight_sql builder 0/50 apply+rollback, drift rejection, ability insertion rejection, production_access false",
     "verify_install hashes and main_sha pin 88e0646",
-    "no production --apply in this amendment; next scheduled 90-minute run is the first write attempt after scope restore",
+    "no production --apply in this amendment; next scheduled 90-minute run is the first write attempt after scope expand; #73 terra local enabled=True still intentionally not aligned to live False; #26 gpt-6.3-astra live priority=9 still fails validate GPT priority==10",
     "policy components e2e_tps 0.50, ttft 0.25, matched_e2e 0.25",
     "report rate column also shows gpt-6.2-sol TPS for the same monitoring window"
   ],
@@ -20,16 +20,16 @@
       "ability insertion rejected",
       "rollback external drift rejected",
       "disabled/extra/missing/out-of-range rejected",
-      "allowlist 64 includes SWBS default gpt-6.1-terra and nine restored CC old models, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
+      "allowlist 69 includes SWBS default gpt-6.1-terra, nine restored CC old models, and five gpt-6.3-astra, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
       "HL terra disabled plus SWBS terra enabled validate and weight-only SQL",
       "other disabled ability rejected"
     ],
     "production_access": false,
-    "root": "/tmp/weight-only-test-pjvrypkb"
+    "root": "/tmp/weight-only-test-_fbh44jg"
   },
-  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261210-1608+0800-live64-restore-cc9-ability-keys.json",
-  "allowlist_sha256": "2c3a2dda2d2e985077657c7d42ef6c509318d05740c0e85a67944c7c98e9406d",
-  "previous_allowlist_sha256": "116381589332b11fe20a7ba03219a3d45732215016b43615aef41d441e9cb14c",
-  "amendment": "t101s809 restore CC9: expand expected scope to live 8 channels / 64 abilities; STATE rebase for models+9 abilities; no mid-cycle --apply",
+  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261212-1405+0800-live69-include-gpt63-astra-ability-keys.json",
+  "allowlist_sha256": "0bdae812ddafafb691010978928545b1019c1b1a678085b7df5fea5076a9535c",
+  "previous_allowlist_sha256": "2c3a2dda2d2e985077657c7d42ef6c509318d05740c0e85a67944c7c98e9406d",
+  "amendment": "t101s845 include gpt-6.3-astra: expand expected scope to live 8 channels / 69 abilities; STATE rebase for models+5 abilities; keep #73 terra local enabled=True; no mid-cycle --apply",
   "main_sha_pin": "88e0646ff79d8b99e27164c6ae6267aa505a234b"
 }

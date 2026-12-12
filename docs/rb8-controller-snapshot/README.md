@@ -18,3 +18,4 @@ Allowlist 65→57: drop only gpt-5.6-sol / gpt-5.6-terra on SWBS/BL/KRL/HL. Keep
 ## 2026-12-10 allowlist 55→64
 
 See [../rb8-allowlist-64-restore-cc9-20261210.zh.md](../rb8-allowlist-64-restore-cc9-20261210.zh.md). Production again has the nine CC old-model abilities on #67/#68/#72; official allowlist is now 64 keys / 8 channels. `verify_install()` still pins `main_sha` to `88e0646`.
+- 2026-12-12 t101s845: expand expected scope to live 8 channels / 69 abilities (+5 gpt-6.3-astra). No production write. #73 terra local enabled=True still not aligned; #26 gpt-6.3-astra live priority=9 recorded, validate not relaxed.

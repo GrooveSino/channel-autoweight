@@ -26,7 +26,7 @@ try:
  query("INSERT INTO channels VALUES(999,'untouched',2,13,99,'other','other'); UPDATE abilities SET weight=11 WHERE channel_id=2 AND model='codex-auto-review';")
  snap=lambda: w.canon(json.loads(query('BEGIN READ ONLY; '+w.QUERY+';ROLLBACK;')))
  s=snap();rs=[]
- for kind,ids in [('gpt',[2,23,26,73,101]),('cc',[67,68,72])]:
+ for kind,ids in [('gpt',[2,23,73,101]),('cc',[67,68,72,106])]:
   old={str(c['id']):c['weight'] for c in s['channels'] if c['id'] in ids};r={'dry_run':True,'applied':False,'old':old,'system_target':dict(old)}
   if kind=='gpt': r['system_target']['2']=50
   rs.append(r)
@@ -69,17 +69,23 @@ try:
   try: w.validate(bad,rr)
   except ValueError: pass
   else: raise AssertionError(case)
- # 69-key allowlist (5 gpt-6.3-astra added; 9 CC old models kept; gpt-5.6-sol/terra removed; SJ channel 32 still excluded) and narrow HL terra disable exception (in-memory validate; no production writes).
+ # 71-key allowlist (#26 removed; closed astra on #23/#73/#101 removed; #106 [MDKJ]-CC-0.9 13 abilities added; #2 astra kept; HL terra disable exception retained).
  names={c['id']:c['name'] for c in s['channels']}
- assert len(b['abilities'])==69
+ assert len(b['abilities'])==71
  assert not any(a['model'] in ('gpt-5.6-sol','gpt-5.6-terra') for a in b['abilities'])
  assert names[2]=='[SWBS]-GPT-0.16' and names[73]=='[HL]-GPT-0.13' and names[23]=='[BL]-GPT-0.13'
  assert any(a['channel_id']==2 and a['group']=='default' and a['model']=='gpt-6.1-terra' and a['enabled'] is True for a in b['abilities'])
  assert not any(a['channel_id']==23 and a['group']=='default' and a['model']=='codex-auto-review' for a in b['abilities'])
  assert not any(a['channel_id']==32 for a in b['abilities'])
  assert not any(c['id']==32 for c in b['channels'])
- for cid in (2,23,26,73,101):
-  assert any(a['channel_id']==cid and a['group']=='default' and a['model']=='gpt-6.3-astra' and a['enabled'] is True and a['priority']==10 for a in b['abilities'])
+ assert any(a['channel_id']==2 and a['group']=='default' and a['model']=='gpt-6.3-astra' and a['enabled'] is True and a['priority']==10 for a in b['abilities'])
+ for cid in (23,73,101,26):
+  assert not any(a['channel_id']==cid and a['group']=='default' and a['model']=='gpt-6.3-astra' for a in b['abilities'])
+ assert any(c['id']==106 and c['name']=='[MDKJ]-CC-0.9' for c in b['channels'])
+ assert not any(c['id']==26 for c in b['channels'])
+ assert sum(1 for a in b['abilities'] if a['channel_id']==106)==13
+ for model in ('claude-fable-5','claude-fable-5-1','claude-fable-5-2','claude-haiku-4-5','claude-haiku-5-5','claude-opus-4-6','claude-opus-4-7','claude-opus-4-8','claude-opus-5','claude-opus-5-5','claude-sonnet-4-6','claude-sonnet-5','claude-sonnet-5-5'):
+  assert any(a['channel_id']==106 and a['group']=='default' and a['model']==model and a['enabled'] is True and a['priority']==7 for a in b['abilities'])
  ok=copy.deepcopy(s)
  for a in ok['abilities']:
   if names[a['channel_id']]=='[HL]-GPT-0.13' and a['group']=='default' and a['model']=='gpt-6.1-terra':
@@ -108,6 +114,6 @@ try:
  try: w.validate(other,rs)
  except ValueError: pass
  else: raise AssertionError('other disabled ability accepted')
- print(json.dumps({'passed':True,'tests':['real PostgreSQL17 unified runner builder 0 and 50 apply+rollback','exact unequal ability rollback','outside scope unchanged','concurrent drift rejected','ability insertion rejected','rollback external drift rejected','disabled/extra/missing/out-of-range rejected','allowlist 69 includes SWBS default gpt-6.1-terra, nine restored CC old models, and five gpt-6.3-astra, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review','HL terra disabled plus SWBS terra enabled validate and weight-only SQL','other disabled ability rejected'],'production_access':False,'root':str(root)},ensure_ascii=False))
+ print(json.dumps({'passed':True,'tests':['real PostgreSQL17 unified runner builder 0 and 50 apply+rollback','exact unequal ability rollback','outside scope unchanged','concurrent drift rejected','ability insertion rejected','rollback external drift rejected','disabled/extra/missing/out-of-range rejected','allowlist 71 drops #26 and closed astra on #23/#73/#101, keeps SWBS gpt-6.3-astra and SWBS terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review','HL terra disabled plus SWBS terra enabled validate and weight-only SQL','other disabled ability rejected'],'production_access':False,'root':str(root)},ensure_ascii=False))
 finally:
  subprocess.run([str(PG/'pg_ctl'),'-D',str(root/'data'),'-m','fast','-w','stop'],capture_output=True)

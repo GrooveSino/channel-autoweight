@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evidence-only 8/69 weight controller. The second algorithm may honestly abstain.
+"""Evidence-only 8/71 weight controller. The second algorithm may honestly abstain.
 No probing, application config edits, priority/status writes, or scheduling API.
 """
 import argparse,copy,datetime as dt,fcntl,hashlib,json,math,os,statistics,subprocess,sys,tempfile
@@ -40,7 +40,7 @@ WITH raw AS (
  CASE WHEN type=5 AND (content ILIKE '%currently busy%' OR content ILIKE '%server is busy%' OR content ILIKE '%overloaded%' OR content ILIKE '%timed out%' OR content ILIKE '%Concurrency limit exceeded%' OR content ILIKE '%Model service temporarily limited%' OR content ~ 'status_code=(408|429|5[0-9][0-9])') THEN 'channel'
  WHEN type=5 AND (content ILIKE '%client_gone%' OR content ILIKE '%Client connection closed%' OR content ILIKE '%cancel%' OR content ~ 'status_code=4[0-9][0-9]') THEN 'client'
  WHEN type=5 THEN 'unknown' ELSE NULL END error_class
- FROM logs WHERE channel_id IN (2,23,26,67,68,72,73,101) AND type IN (2,5)
+ FROM logs WHERE channel_id IN (2,23,67,68,72,73,101,106) AND type IN (2,5)
  AND created_at>=extract(epoch FROM now())::bigint-7200 AND created_at<extract(epoch FROM now())::bigint
  AND coalesce(token_id,0) NOT IN (0,38,1305,1318)
 ), safe AS (
@@ -187,7 +187,7 @@ def apply_caps(target,configs,cutoff):
 
 def build_tx(before,target):
  rounds=[]
- for ids in [[2,23,26,73,101],[67,68,72]]:
+ for ids in [[2,23,73,101],[67,68,72,106]]:
   old={str(c['id']):c['weight'] for c in before['channels'] if c['id'] in ids}
   rounds.append({'old':old,'dry_run':True,'applied':False,'system_target':{str(i):target[i] for i in ids}})
  w.validate(before,rounds)
@@ -247,11 +247,11 @@ def main():
  cfgbytes=[p.read_bytes() for p in CONFIGS];cfghash=[hashlib.sha256(b).hexdigest() for b in cfgbytes];cfg=[json.loads(b) for b in cfgbytes]
  state_before=KRL.read_bytes();ks=json.loads(state_before);save(folder/'krl-state-before.json',ks)
  sql=export_sql();save(folder/'export.sql',sql);data=json.loads(db(sql,folder,'export'));save(folder/'export.json',data)
- before=w.canon(data['snapshot']);assert len(before['channels'])==8 and len(before['abilities'])==69
+ before=w.canon(data['snapshot']);assert len(before['channels'])==8 and len(before['abilities'])==71
  schema=data['schema'];assert schema['custom_triggers']==0 and len(schema['weights'])==2 and all(v['type']=='int8' for v in schema['weights'])
  current={c['id']:c['weight'] for c in before['channels']}
  # Old KRL STATE last_verified_weight is frozen historical (that file is no longer written).
- # Manual drift for all 7 channels, including KRL, is caught by the controller snapshot.
+ # Manual drift for all 8 scoped channels is caught by the controller snapshot.
  controller=ROOT/'STATE.json'
  if controller.exists():
   prior=json.loads(controller.read_text());assert prior['snapshot']==before,'manual/config/key drift: stop'
@@ -285,7 +285,7 @@ def main():
   if not (HOME/'UNCERTAIN.json').exists():save(HOME/'UNCERTAIN.json',{'run':str(folder),'state':'readback-mismatch'})
   raise RuntimeError('readback mismatch; no automatic retry or rollback')
  report=table(before,actual,ms,policy['profiles']);save(folder/'tables.md',report)
- result={'state':'verified','mode':'run' if a.apply else 'check-only','applied':applied,'started':started,'finished':now(),'authorized_by':['pt70u'],'main_sha':policy['main_sha'],'manifest_sha256':digest(ROOT/'manifest.json'),'window_start':dt.datetime.fromtimestamp(data['cutoff']-3600,ZONE).isoformat(),'window_end':dt.datetime.fromtimestamp(data['cutoff'],ZONE).isoformat(),'algorithm_window':'same last1h, eligible events unavailable; all abstain','krl_source_window_count':len(ks['consumed_windows']),'krl_total_window_count':len(krl_eval['consumed_windows']),'targets':target if a.apply else current,'channel_changes':changed if a.apply else 0,'ability_changes':achanged if a.apply else 0,'only_weight_changed':True,'cache_effect_verified':False,'krl_held':target[26]==current[26],'krl_weight_policy':'same_independent_layer_as_other_gpt','run_dir':str(folder)}
+ result={'state':'verified','mode':'run' if a.apply else 'check-only','applied':applied,'started':started,'finished':now(),'authorized_by':['pt70u'],'main_sha':policy['main_sha'],'manifest_sha256':digest(ROOT/'manifest.json'),'window_start':dt.datetime.fromtimestamp(data['cutoff']-3600,ZONE).isoformat(),'window_end':dt.datetime.fromtimestamp(data['cutoff'],ZONE).isoformat(),'algorithm_window':'same last1h, eligible events unavailable; all abstain','krl_source_window_count':len(ks['consumed_windows']),'krl_total_window_count':len(krl_eval['consumed_windows']),'targets':target if a.apply else current,'channel_changes':changed if a.apply else 0,'ability_changes':achanged if a.apply else 0,'only_weight_changed':True,'cache_effect_verified':False,'krl_held':(target[26]==current[26]) if (26 in target and 26 in current) else None,'krl_weight_policy':'same_independent_layer_as_other_gpt','run_dir':str(folder)}
  save(folder/'result.json',result)
  if a.apply:
   atomic(controller,{'snapshot':actual,'config_sha256':cfghash,'last_verified_at':result['finished'],'last_run':str(folder),'krl_source_state_sha256':hashlib.sha256(state_before).hexdigest(),'krl_recovery_policy':'special rise lock revoked 2026-11-26 pt79u; unknown-alone increase block revoked 2026-11-26 pt80u; same independent layer as other GPT; windows observational only; rescue/retry may only block increases; max step 6; fault cap30 remains','krl_consumed_windows':krl_eval['consumed_windows'],'krl_last_window_end':krl_eval['last_consumed_window_end'],'main_sha':policy['main_sha']})

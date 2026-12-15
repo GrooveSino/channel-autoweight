@@ -1,11 +1,11 @@
 {
   "passed": true,
-  "manifest_sha256": "1ebdfd8a1c0d96f2fe0e9f1ba4af07f12667f96074defb5141332638f1e088a4",
+  "manifest_sha256": "5ea0aa68fbc43080a3c9f575b1ffb0e2e4f788d0b9b8e8b7872a7a939e1b9845",
   "checks": [
-    "controller Python 10 tests (71-key live allowlist: 8 channels without #26, with #106 [MDKJ]-CC-0.9; keep #2 gpt-6.3-astra; exclude closed astra on #23/#73/#101; validate allows [HL]-GPT-0.13 and [HL]-GPT-0.16 default gpt-6.1-terra enabled=False)",
+    "controller Python 10 tests (79-key live allowlist: 9 channels including re-enabled #26 [KRL]-GPT-0.15 and #106 [MDKJ]-CC-0.9; keep #2 gpt-6.3-astra; exclude closed astra on #23/#73/#101; validate allows [HL]-GPT-0.13 and [HL]-GPT-0.16 default gpt-6.1-terra enabled=False)",
     "isolated PostgreSQL17 weight_sql builder 0/50 apply+rollback, drift rejection, ability insertion rejection, production_access false",
     "verify_install hashes and main_sha pin 88e0646",
-    "no production --apply in this amendment; next scheduled 90-minute run is the first write attempt after scope change; #106 weight left at live 2; #26 production untouched (status=2)",
+    "no production --apply in this amendment; next scheduled 90-minute run is the first write attempt after scope change; #26 weight left at live 45",
     "policy components e2e_tps 0.50, ttft 0.25, matched_e2e 0.25",
     "report rate column also shows gpt-6.2-sol TPS for the same monitoring window"
   ],
@@ -20,16 +20,16 @@
       "ability insertion rejected",
       "rollback external drift rejected",
       "disabled/extra/missing/out-of-range rejected",
-      "allowlist 71 drops #26 and closed astra on #23/#73/#101, keeps SWBS gpt-6.3-astra and SWBS terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
+      "allowlist 79 reincludes #26 and still drops closed astra on #23/#73/#101, keeps SWBS gpt-6.3-astra and SWBS terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
       "HL terra disabled plus SWBS terra enabled validate and weight-only SQL",
       "other disabled ability rejected"
     ],
     "production_access": false,
-    "root": "/tmp/weight-only-test-jwtrbcw0"
+    "root": "/tmp/weight-only-test-lsz5t1vl"
   },
-  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261214-1116+0800-live71-drop26-add106-ability-keys.json",
-  "allowlist_sha256": "0834c7e2091f729d44b55e2ca138f2a21e53734fdddc69b3a9b07254ad8a23e5",
-  "previous_allowlist_sha256": "0bdae812ddafafb691010978928545b1019c1b1a678085b7df5fea5076a9535c",
-  "amendment": "t106u/pt106u: drop #26 and closed astra on #23/#73/#101 from expected scope; add #106 13 abilities; align STATE to live including #73 terra enabled=False; no mid-cycle --apply",
+  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261215-1521+0800-live79-reinclude-26-ability-keys.json",
+  "allowlist_sha256": "9aae9bfe0a375862e40ef2afd821012e69e9491b73e2b72aedbcf78b02d90e53",
+  "previous_allowlist_sha256": "0834c7e2091f729d44b55e2ca138f2a21e53734fdddc69b3a9b07254ad8a23e5",
+  "amendment": "2026-12-15 15:21 group: Groove asked to include KRL in automatic weighting. Re-include #26 [KRL]-GPT-0.15 and its 8 enabled abilities. Scope 9 channels / 79 abilities. STATE aligned to live. No mid-cycle --apply. Production #26 weight left at 45.",
   "main_sha_pin": "88e0646ff79d8b99e27164c6ae6267aa505a234b"
 }

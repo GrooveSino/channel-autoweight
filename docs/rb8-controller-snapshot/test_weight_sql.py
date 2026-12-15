@@ -26,7 +26,7 @@ try:
  query("INSERT INTO channels VALUES(999,'untouched',2,13,99,'other','other'); UPDATE abilities SET weight=11 WHERE channel_id=2 AND model='codex-auto-review';")
  snap=lambda: w.canon(json.loads(query('BEGIN READ ONLY; '+w.QUERY+';ROLLBACK;')))
  s=snap();rs=[]
- for kind,ids in [('gpt',[2,23,73,101]),('cc',[67,68,72,106])]:
+ for kind,ids in [('gpt',[2,23,26,73,101]),('cc',[67,68,72,106])]:
   old={str(c['id']):c['weight'] for c in s['channels'] if c['id'] in ids};r={'dry_run':True,'applied':False,'old':old,'system_target':dict(old)}
   if kind=='gpt': r['system_target']['2']=50
   rs.append(r)
@@ -71,7 +71,7 @@ try:
   else: raise AssertionError(case)
  # 71-key allowlist (#26 removed; closed astra on #23/#73/#101 removed; #106 [MDKJ]-CC-0.9 13 abilities added; #2 astra kept; HL terra disable exception retained).
  names={c['id']:c['name'] for c in s['channels']}
- assert len(b['abilities'])==71
+ assert len(b['abilities'])==79
  assert not any(a['model'] in ('gpt-5.6-sol','gpt-5.6-terra') for a in b['abilities'])
  assert names[2]=='[SWBS]-GPT-0.16' and names[73]=='[HL]-GPT-0.13' and names[23]=='[BL]-GPT-0.13'
  assert any(a['channel_id']==2 and a['group']=='default' and a['model']=='gpt-6.1-terra' and a['enabled'] is True for a in b['abilities'])
@@ -79,10 +79,12 @@ try:
  assert not any(a['channel_id']==32 for a in b['abilities'])
  assert not any(c['id']==32 for c in b['channels'])
  assert any(a['channel_id']==2 and a['group']=='default' and a['model']=='gpt-6.3-astra' and a['enabled'] is True and a['priority']==10 for a in b['abilities'])
- for cid in (23,73,101,26):
+ for cid in (23,73,101):
   assert not any(a['channel_id']==cid and a['group']=='default' and a['model']=='gpt-6.3-astra' for a in b['abilities'])
+ assert any(a['channel_id']==26 and a['group']=='default' and a['model']=='gpt-6.3-astra' and a['enabled'] is True and a['priority']==10 for a in b['abilities'])
  assert any(c['id']==106 and c['name']=='[MDKJ]-CC-0.9' for c in b['channels'])
- assert not any(c['id']==26 for c in b['channels'])
+ assert any(c['id']==26 and c['name']=='[KRL]-GPT-0.15' and c['status']==1 for c in b['channels'])
+ assert sum(1 for a in b['abilities'] if a['channel_id']==26)==8
  assert sum(1 for a in b['abilities'] if a['channel_id']==106)==13
  for model in ('claude-fable-5','claude-fable-5-1','claude-fable-5-2','claude-haiku-4-5','claude-haiku-5-5','claude-opus-4-6','claude-opus-4-7','claude-opus-4-8','claude-opus-5','claude-opus-5-5','claude-sonnet-4-6','claude-sonnet-5','claude-sonnet-5-5'):
   assert any(a['channel_id']==106 and a['group']=='default' and a['model']==model and a['enabled'] is True and a['priority']==7 for a in b['abilities'])
@@ -114,6 +116,6 @@ try:
  try: w.validate(other,rs)
  except ValueError: pass
  else: raise AssertionError('other disabled ability accepted')
- print(json.dumps({'passed':True,'tests':['real PostgreSQL17 unified runner builder 0 and 50 apply+rollback','exact unequal ability rollback','outside scope unchanged','concurrent drift rejected','ability insertion rejected','rollback external drift rejected','disabled/extra/missing/out-of-range rejected','allowlist 71 drops #26 and closed astra on #23/#73/#101, keeps SWBS gpt-6.3-astra and SWBS terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review','HL terra disabled plus SWBS terra enabled validate and weight-only SQL','other disabled ability rejected'],'production_access':False,'root':str(root)},ensure_ascii=False))
+ print(json.dumps({'passed':True,'tests':['real PostgreSQL17 unified runner builder 0 and 50 apply+rollback','exact unequal ability rollback','outside scope unchanged','concurrent drift rejected','ability insertion rejected','rollback external drift rejected','disabled/extra/missing/out-of-range rejected','allowlist 79 reincludes #26 and still drops closed astra on #23/#73/#101, keeps SWBS gpt-6.3-astra and SWBS terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review','HL terra disabled plus SWBS terra enabled validate and weight-only SQL','other disabled ability rejected'],'production_access':False,'root':str(root)},ensure_ascii=False))
 finally:
  subprocess.run([str(PG/'pg_ctl'),'-D',str(root/'data'),'-m','fast','-w','stop'],capture_output=True)

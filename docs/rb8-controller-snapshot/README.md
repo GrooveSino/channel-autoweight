@@ -22,3 +22,5 @@ See [../rb8-allowlist-64-restore-cc9-20261210.zh.md](../rb8-allowlist-64-restore
 
 ## 2026-12-14 t106u live71
 See ../rb8-allowlist-71-drop26-add106-20261214.zh.md. Controller snapshot synced from /workspace/ops/rb8-v2-20261125 after Python+isolated PG acceptance. No production write.
+
+2026-12-15：期望范围改为 9 渠道 / 79 权能，重新纳入 #26 [KRL]-GPT-0.15。见 docs/rb8-allowlist-79-reinclude-26-20261215.zh.md。

@@ -3,12 +3,12 @@
 import argparse, copy, json, os
 from pathlib import Path
 EXPECTED_SYSTEM_IDENTIFIER='7675433021274365984'
-IDS=[2,23,26,67,68,72,73,101,102,106]
-BASE=Path('/workspace/ops/channel-weight-only/authorization/20261217-1120+0800-live84-add102-ability-keys.json')
+IDS=[2,23,26,67,68,72,73,101,102,106,108]
+BASE=Path('/workspace/ops/channel-weight-only/authorization/20261217-1124+0800-live85-add108-ability-keys.json')
 QUERY="""SELECT jsonb_build_object(
 'database_identity',jsonb_build_object('database',current_database(),'system_identifier',(SELECT system_identifier::text FROM pg_control_system())),
-'channels',(SELECT jsonb_agg(to_jsonb(c) ORDER BY id) FROM (SELECT id,name,status,weight,priority,"group",CASE WHEN id=2 THEN array_to_string(array_remove(string_to_array(models, ','), 'gpt-6.3-astra'), ',') ELSE models END AS models FROM channels WHERE id IN (2,23,26,67,68,72,73,101,102,106)) c),
-'abilities',(SELECT jsonb_agg(to_jsonb(a) ORDER BY channel_id,"group",model) FROM (SELECT "group",model,channel_id,enabled,weight,priority FROM abilities WHERE channel_id IN (2,23,26,67,68,72,73,101,102,106) AND NOT (channel_id IN (2,23,73,101) AND "group"='default' AND model='gpt-6.3-astra')) a))"""
+'channels',(SELECT jsonb_agg(to_jsonb(c) ORDER BY id) FROM (SELECT id,name,status,weight,priority,"group",CASE WHEN id=2 THEN array_to_string(array_remove(string_to_array(models, ','), 'gpt-6.3-astra'), ',') ELSE models END AS models FROM channels WHERE id IN (2,23,26,67,68,72,73,101,102,106,108)) c),
+'abilities',(SELECT jsonb_agg(to_jsonb(a) ORDER BY channel_id,"group",model) FROM (SELECT "group",model,channel_id,enabled,weight,priority FROM abilities WHERE channel_id IN (2,23,26,67,68,72,73,101,102,106,108) AND NOT (channel_id IN (2,23,73,101) AND "group"='default' AND model='gpt-6.3-astra')) a))"""
 def quote(s): return "'"+s.replace("'","''")+"'"
 def canon(d):
  d=copy.deepcopy(d)
@@ -30,9 +30,9 @@ def validate(s, rounds):
  for a in s['abilities']:
   key=(names[a['channel_id']],a['group'],a['model'])
   enabled_ok=a['enabled'] is True or (a['enabled'] is False and key in allowed_disabled)
-  if not enabled_ok or a['group']!='default' or a['priority']!=(10 if a['channel_id'] in [2,23,26,73,101,102] else 7): raise ValueError('inactive or changed ability')
+  if not enabled_ok or a['group']!='default' or a['priority']!=(10 if a['channel_id'] in [2,23,26,73,101,102,108] else 7): raise ValueError('inactive or changed ability')
  target={}
- for r,wanted in zip(rounds,[[2,23,26,73,101,102],[67,68,72,106]]):
+ for r,wanted in zip(rounds,[[2,23,26,73,101,102,108],[67,68,72,106]]):
   if r.get('dry_run') is not True or r.get('applied') is not False: raise ValueError('not readonly recommendation')
   t={int(k):v for k,v in r['system_target'].items()}
   if set(t)!=set(wanted): raise ValueError('recommendation set mismatch')

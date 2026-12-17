@@ -1,11 +1,11 @@
 {
   "passed": true,
-  "manifest_sha256": "84c381a191d213b585a8087f21b0f65d126b88a7c8729bc5e38d6a6d64c37e78",
+  "manifest_sha256": "10c1e987123a358377eb38c90eb994661cac2e5e0a574bfa2aeb27453d57b6e2",
   "checks": [
-    "controller Python 10 tests (85-key live allowlist: 11 channels including #108 [HL]-GPT-0.09-6.3A (1 ability), #102 [BL]-GPT-0.10 (6 abilities), #26 [KRL]-GPT-0.15, and #106 [MDKJ]-CC-0.9; exclude #2 gpt-6.3-astra and closed astra on #23/#73/#101; snapshot omits gpt-6.3-astra token from #2 models; validate allows [HL]-GPT-0.13 and [HL]-GPT-0.16 default gpt-6.1-terra enabled=False)",
+    "controller Python 10 tests (87-key live allowlist: 11 channels, re-includes #23 [BL]-GPT-0.13 and #73 [HL]-GPT-0.13 default/gpt-6.3-astra, keeps #108 [HL]-GPT-0.09-6.3A, #102 [BL]-GPT-0.10, #26 [KRL]-GPT-0.15, and #106 [MDKJ]-CC-0.9; excludes #2 and #101 gpt-6.3-astra; snapshot omits gpt-6.3-astra token from #2 models; validate allows [HL]-GPT-0.13 and [HL]-GPT-0.16 default gpt-6.1-terra enabled=False)",
     "isolated PostgreSQL17 weight_sql builder 0/50 apply+rollback, drift rejection, ability insertion rejection, production_access false",
     "verify_install hashes and main_sha pin 88e0646",
-    "no production --apply in this amendment; #108 [HL]-GPT-0.09-6.3A left at live weight 10 and #102 [BL]-GPT-0.10 left at live weight 5 (with all 6 abilities including gpt-6.3-astra); #26 [KRL]-GPT-0.15 stays in scope at pre-disable baseline per Groove 2026-12-17 10:48 answer",
+    "no production --apply in this amendment; #23 default/gpt-6.3-astra at 35 and #73 default/gpt-6.3-astra at 27 aligned to live; #26 [KRL]-GPT-0.15 stays in scope at pre-disable baseline per Groove 2026-12-17 10:48 answer",
     "policy components e2e_tps 0.50, ttft 0.25, matched_e2e 0.25",
     "report rate column also shows gpt-6.2-sol TPS for the same monitoring window"
   ],
@@ -20,16 +20,16 @@
       "ability insertion rejected",
       "rollback external drift rejected",
       "disabled/extra/missing/out-of-range rejected",
-      "allowlist 85 adds #108 [HL]-GPT-0.09-6.3A (1 ability) and keeps #102 [BL]-GPT-0.10 (6 abilities), keeps #26 and still drops closed astra on #23/#73/#101, excludes SWBS gpt-6.3-astra and keeps SWBS terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
+      "allowlist 87 reincludes #23/#73 gpt-6.3-astra, keeps #108 [HL]-GPT-0.09-6.3A (1 ability) and keeps #102 [BL]-GPT-0.10 (6 abilities), keeps #26 and still drops closed astra on #101, excludes SWBS gpt-6.3-astra and keeps SWBS terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
       "HL terra disabled plus SWBS terra enabled validate and weight-only SQL",
       "other disabled ability rejected"
     ],
     "production_access": false,
-    "root": "/tmp/weight-only-test-0lmuo112"
+    "root": "/tmp/weight-only-test-d5tn84gm"
   },
-  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261217-1124+0800-live85-add108-ability-keys.json",
-  "allowlist_sha256": "d303818b0df261f03ae19901efb5d710af7f02ee1a9fecc0b1d7bcab81ccf15d",
-  "previous_allowlist_sha256": "c3fa47473030dd9c57844a5b4d4b8f2472e99c151e16a09d8fff858be9edf6c8",
-  "amendment": "2026-12-17 11:24 group 🫀主站总领: Groove authorized adding #108 [HL]-GPT-0.09-6.3A (default/gpt-6.3-astra, weight 10, priority 10, status 1) into 90m auto-weighting and confirmed #102 [BL]-GPT-0.10 keeps providing gpt-6.3-astra (verified live: all 6 abilities enabled=t, weight=5). Scope expanded to 11 channels / 85 abilities. #26 [KRL]-GPT-0.15 remains in scope at status=1 pre-disable baseline per Groove 10:48 decision; no mid-cycle --apply and no production write.",
+  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261217-1342+0800-live87-reinclude-23-73-gpt63-astra-ability-keys.json",
+  "allowlist_sha256": "45ae2b6dbbd9fb8a5bb330cfb453a72fd5592db9d8bb3d45442108bed74b799d",
+  "previous_allowlist_sha256": "d303818b0df261f03ae19901efb5d710af7f02ee1a9fecc0b1d7bcab81ccf15d",
+  "amendment": "2026-12-17 13:40–13:42 group 🫀主站总领: Groove requested #23 [BL]-GPT-0.13 and #73 [HL]-GPT-0.13 provide gpt-6.3-astra; Leader re-enabled both abilities (weight 35 and 27) and restored channels.models. Re-included both keys into 90m auto-weighting (11 channels / 87 abilities). #2 and #101 gpt-6.3-astra remain excluded; #26 remains in scope at status=1 pre-disable baseline per Groove 10:48 decision; no mid-cycle --apply and no production write.",
   "main_sha_pin": "88e0646ff79d8b99e27164c6ae6267aa505a234b"
 }

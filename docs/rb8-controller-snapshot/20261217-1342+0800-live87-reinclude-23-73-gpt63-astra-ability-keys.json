@@ -1,0 +1,1508 @@
+{
+  "label": "authorized-weight-only-ability-allowlist",
+  "authorization": {
+    "source": "group 🫀主站总领 2026-12-17 Asia/Shanghai",
+    "authorized_at_asia_shanghai": "2026-12-17 13:40",
+    "time_zone": "Asia/Shanghai",
+    "text": "Groove requested #23 [BL]-GPT-0.13 and #73 [HL]-GPT-0.13 provide gpt-6.3-astra; Leader re-enabled both abilities (weight 35 and 27, priority 10, enabled=true) and updated channels.models. Re-included both keys into auto-weight allowlist (11 channels / 87 abilities). #2 and #101 gpt-6.3-astra remain excluded; #26 stays in scope per Groove 10:48 answer.",
+    "scope_ids": [
+      2,
+      23,
+      26,
+      67,
+      68,
+      72,
+      73,
+      101,
+      102,
+      106,
+      108
+    ],
+    "ability_keys_before": 85,
+    "ability_keys_after": 87,
+    "added_keys": [
+      [
+        23,
+        "default",
+        "gpt-6.3-astra"
+      ],
+      [
+        73,
+        "default",
+        "gpt-6.3-astra"
+      ]
+    ]
+  },
+  "derived_from": "/workspace/ops/channel-weight-only/authorization/20261217-1124+0800-live85-add108-ability-keys.json",
+  "scope_ids": [
+    2,
+    23,
+    26,
+    67,
+    68,
+    72,
+    73,
+    101,
+    102,
+    106,
+    108
+  ],
+  "primary_keys": {
+    "channels": "id",
+    "abilities": [
+      "group",
+      "model",
+      "channel_id"
+    ]
+  },
+  "channels": [
+    {
+      "id": 2,
+      "name": "[SWBS]-GPT-0.16",
+      "status": 1,
+      "weight": 46,
+      "priority": 10,
+      "group": "default"
+    },
+    {
+      "id": 23,
+      "name": "[BL]-GPT-0.13",
+      "status": 1,
+      "weight": 36,
+      "priority": 10,
+      "group": "default"
+    },
+    {
+      "id": 26,
+      "name": "[KRL]-GPT-0.15",
+      "status": 1,
+      "weight": 45,
+      "priority": 10,
+      "group": "default"
+    },
+    {
+      "id": 67,
+      "name": "[BL]-CC-1.1",
+      "status": 1,
+      "weight": 43,
+      "priority": 7,
+      "group": "default"
+    },
+    {
+      "id": 68,
+      "name": "[HL]-CC-1.1",
+      "status": 1,
+      "weight": 50,
+      "priority": 7,
+      "group": "default"
+    },
+    {
+      "id": 72,
+      "name": "[HL]-CC-0.9",
+      "status": 1,
+      "weight": 36,
+      "priority": 7,
+      "group": "default"
+    },
+    {
+      "id": 73,
+      "name": "[HL]-GPT-0.13",
+      "status": 1,
+      "weight": 37,
+      "priority": 10,
+      "group": "default"
+    },
+    {
+      "id": 101,
+      "name": "[HL]-GPT-0.16",
+      "status": 1,
+      "weight": 45,
+      "priority": 10,
+      "group": "default"
+    },
+    {
+      "id": 102,
+      "name": "[BL]-GPT-0.10",
+      "status": 1,
+      "weight": 5,
+      "priority": 10,
+      "group": "default"
+    },
+    {
+      "id": 106,
+      "name": "[MDKJ]-CC-0.9",
+      "status": 1,
+      "weight": 2,
+      "priority": 7,
+      "group": "default"
+    },
+    {
+      "id": 108,
+      "name": "[HL]-GPT-0.09-6.3A",
+      "status": 1,
+      "weight": 10,
+      "priority": 10,
+      "group": "default"
+    }
+  ],
+  "abilities": [
+    {
+      "group": "default",
+      "model": "codex-auto-review",
+      "channel_id": 2,
+      "enabled": true,
+      "weight": 46,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6-astra",
+      "channel_id": 2,
+      "enabled": true,
+      "weight": 46,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6-sol",
+      "channel_id": 2,
+      "enabled": true,
+      "weight": 46,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.1-sol",
+      "channel_id": 2,
+      "enabled": true,
+      "weight": 46,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.1-terra",
+      "channel_id": 2,
+      "enabled": true,
+      "weight": 46,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.2-astra",
+      "channel_id": 2,
+      "enabled": true,
+      "weight": 46,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.2-sol",
+      "channel_id": 2,
+      "enabled": true,
+      "weight": 46,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6-astra",
+      "channel_id": 23,
+      "enabled": true,
+      "weight": 36,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6-sol",
+      "channel_id": 23,
+      "enabled": true,
+      "weight": 36,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.1-sol",
+      "channel_id": 23,
+      "enabled": true,
+      "weight": 36,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.2-astra",
+      "channel_id": 23,
+      "enabled": true,
+      "weight": 36,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.2-sol",
+      "channel_id": 23,
+      "enabled": true,
+      "weight": 36,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.3-astra",
+      "channel_id": 23,
+      "enabled": true,
+      "weight": 35,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "codex-auto-review",
+      "weight": 45,
+      "enabled": true,
+      "priority": 10,
+      "channel_id": 26
+    },
+    {
+      "group": "default",
+      "model": "gpt-6-astra",
+      "weight": 45,
+      "enabled": true,
+      "priority": 10,
+      "channel_id": 26
+    },
+    {
+      "group": "default",
+      "model": "gpt-6-sol",
+      "weight": 45,
+      "enabled": true,
+      "priority": 10,
+      "channel_id": 26
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.1-sol",
+      "weight": 45,
+      "enabled": true,
+      "priority": 10,
+      "channel_id": 26
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.1-terra",
+      "weight": 45,
+      "enabled": true,
+      "priority": 10,
+      "channel_id": 26
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.2-astra",
+      "weight": 45,
+      "enabled": true,
+      "priority": 10,
+      "channel_id": 26
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.2-sol",
+      "weight": 45,
+      "enabled": true,
+      "priority": 10,
+      "channel_id": 26
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.3-astra",
+      "weight": 45,
+      "enabled": true,
+      "priority": 10,
+      "channel_id": 26
+    },
+    {
+      "group": "default",
+      "model": "claude-fable-5",
+      "channel_id": 67,
+      "enabled": true,
+      "weight": 43,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-fable-5-1",
+      "channel_id": 67,
+      "enabled": true,
+      "weight": 43,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-fable-5-2",
+      "channel_id": 67,
+      "enabled": true,
+      "weight": 43,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-haiku-4-5",
+      "channel_id": 67,
+      "enabled": true,
+      "weight": 43,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-haiku-5-5",
+      "channel_id": 67,
+      "enabled": true,
+      "weight": 43,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-opus-4-8",
+      "channel_id": 67,
+      "enabled": true,
+      "weight": 43,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-opus-5",
+      "channel_id": 67,
+      "enabled": true,
+      "weight": 43,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-opus-5-5",
+      "channel_id": 67,
+      "enabled": true,
+      "weight": 43,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-sonnet-4-6",
+      "channel_id": 67,
+      "enabled": true,
+      "weight": 43,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-sonnet-5",
+      "channel_id": 67,
+      "enabled": true,
+      "weight": 43,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-sonnet-5-5",
+      "channel_id": 67,
+      "enabled": true,
+      "weight": 43,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-fable-5-1",
+      "channel_id": 68,
+      "enabled": true,
+      "weight": 50,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-fable-5-2",
+      "channel_id": 68,
+      "enabled": true,
+      "weight": 50,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-haiku-4-5",
+      "channel_id": 68,
+      "enabled": true,
+      "weight": 50,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-haiku-5-5",
+      "channel_id": 68,
+      "enabled": true,
+      "weight": 50,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-opus-4-8",
+      "channel_id": 68,
+      "enabled": true,
+      "weight": 50,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-opus-5",
+      "channel_id": 68,
+      "enabled": true,
+      "weight": 50,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-opus-5-5",
+      "channel_id": 68,
+      "enabled": true,
+      "weight": 50,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-sonnet-4-6",
+      "channel_id": 68,
+      "enabled": true,
+      "weight": 50,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-sonnet-5",
+      "channel_id": 68,
+      "enabled": true,
+      "weight": 50,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-sonnet-5-5",
+      "channel_id": 68,
+      "enabled": true,
+      "weight": 50,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-fable-5-1",
+      "channel_id": 72,
+      "enabled": true,
+      "weight": 36,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-fable-5-2",
+      "channel_id": 72,
+      "enabled": true,
+      "weight": 36,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-haiku-4-5",
+      "channel_id": 72,
+      "enabled": true,
+      "weight": 36,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-haiku-5-5",
+      "channel_id": 72,
+      "enabled": true,
+      "weight": 36,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-opus-4-8",
+      "channel_id": 72,
+      "enabled": true,
+      "weight": 36,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-opus-5",
+      "channel_id": 72,
+      "enabled": true,
+      "weight": 36,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-opus-5-5",
+      "channel_id": 72,
+      "enabled": true,
+      "weight": 36,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-sonnet-4-6",
+      "channel_id": 72,
+      "enabled": true,
+      "weight": 36,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-sonnet-5",
+      "channel_id": 72,
+      "enabled": true,
+      "weight": 36,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-sonnet-5-5",
+      "channel_id": 72,
+      "enabled": true,
+      "weight": 36,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "codex-auto-review",
+      "channel_id": 73,
+      "enabled": true,
+      "weight": 37,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6-astra",
+      "channel_id": 73,
+      "enabled": true,
+      "weight": 37,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6-sol",
+      "channel_id": 73,
+      "enabled": true,
+      "weight": 37,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.1-sol",
+      "channel_id": 73,
+      "enabled": true,
+      "weight": 37,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.1-terra",
+      "channel_id": 73,
+      "enabled": false,
+      "weight": 37,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.2-astra",
+      "channel_id": 73,
+      "enabled": true,
+      "weight": 37,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.2-sol",
+      "channel_id": 73,
+      "enabled": true,
+      "weight": 37,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.3-astra",
+      "channel_id": 73,
+      "enabled": true,
+      "weight": 27,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "codex-auto-review",
+      "channel_id": 101,
+      "enabled": true,
+      "weight": 45,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6-astra",
+      "channel_id": 101,
+      "enabled": true,
+      "weight": 45,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6-sol",
+      "channel_id": 101,
+      "enabled": true,
+      "weight": 45,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.1-sol",
+      "channel_id": 101,
+      "enabled": true,
+      "weight": 45,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.1-terra",
+      "channel_id": 101,
+      "enabled": false,
+      "weight": 45,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.2-astra",
+      "channel_id": 101,
+      "enabled": true,
+      "weight": 45,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.2-sol",
+      "channel_id": 101,
+      "enabled": true,
+      "weight": 45,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6-astra",
+      "channel_id": 102,
+      "enabled": true,
+      "weight": 5,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6-sol",
+      "channel_id": 102,
+      "enabled": true,
+      "weight": 5,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.1-sol",
+      "channel_id": 102,
+      "enabled": true,
+      "weight": 5,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.2-astra",
+      "channel_id": 102,
+      "enabled": true,
+      "weight": 5,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.2-sol",
+      "channel_id": 102,
+      "enabled": true,
+      "weight": 5,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.3-astra",
+      "channel_id": 102,
+      "enabled": true,
+      "weight": 5,
+      "priority": 10
+    },
+    {
+      "group": "default",
+      "model": "claude-fable-5",
+      "channel_id": 106,
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-fable-5-1",
+      "channel_id": 106,
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-fable-5-2",
+      "channel_id": 106,
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-haiku-4-5",
+      "channel_id": 106,
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-haiku-5-5",
+      "channel_id": 106,
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-opus-4-6",
+      "channel_id": 106,
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-opus-4-7",
+      "channel_id": 106,
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-opus-4-8",
+      "channel_id": 106,
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-opus-5",
+      "channel_id": 106,
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-opus-5-5",
+      "channel_id": 106,
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-sonnet-4-6",
+      "channel_id": 106,
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-sonnet-5",
+      "channel_id": 106,
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "claude-sonnet-5-5",
+      "channel_id": 106,
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "group": "default",
+      "model": "gpt-6.3-astra",
+      "channel_id": 108,
+      "enabled": true,
+      "weight": 10,
+      "priority": 10
+    }
+  ],
+  "channel_count": 11,
+  "ability_count": 87,
+  "sorted_channel_ids": [
+    2,
+    23,
+    26,
+    67,
+    68,
+    72,
+    73,
+    101,
+    102,
+    106,
+    108
+  ],
+  "sorted_ability_keys": [
+    [
+      2,
+      "default",
+      "codex-auto-review"
+    ],
+    [
+      2,
+      "default",
+      "gpt-6-astra"
+    ],
+    [
+      2,
+      "default",
+      "gpt-6-sol"
+    ],
+    [
+      2,
+      "default",
+      "gpt-6.1-sol"
+    ],
+    [
+      2,
+      "default",
+      "gpt-6.1-terra"
+    ],
+    [
+      2,
+      "default",
+      "gpt-6.2-astra"
+    ],
+    [
+      2,
+      "default",
+      "gpt-6.2-sol"
+    ],
+    [
+      23,
+      "default",
+      "gpt-6-astra"
+    ],
+    [
+      23,
+      "default",
+      "gpt-6-sol"
+    ],
+    [
+      23,
+      "default",
+      "gpt-6.1-sol"
+    ],
+    [
+      23,
+      "default",
+      "gpt-6.2-astra"
+    ],
+    [
+      23,
+      "default",
+      "gpt-6.2-sol"
+    ],
+    [
+      23,
+      "default",
+      "gpt-6.3-astra"
+    ],
+    [
+      26,
+      "default",
+      "codex-auto-review"
+    ],
+    [
+      26,
+      "default",
+      "gpt-6-astra"
+    ],
+    [
+      26,
+      "default",
+      "gpt-6-sol"
+    ],
+    [
+      26,
+      "default",
+      "gpt-6.1-sol"
+    ],
+    [
+      26,
+      "default",
+      "gpt-6.1-terra"
+    ],
+    [
+      26,
+      "default",
+      "gpt-6.2-astra"
+    ],
+    [
+      26,
+      "default",
+      "gpt-6.2-sol"
+    ],
+    [
+      26,
+      "default",
+      "gpt-6.3-astra"
+    ],
+    [
+      67,
+      "default",
+      "claude-fable-5"
+    ],
+    [
+      67,
+      "default",
+      "claude-fable-5-1"
+    ],
+    [
+      67,
+      "default",
+      "claude-fable-5-2"
+    ],
+    [
+      67,
+      "default",
+      "claude-haiku-4-5"
+    ],
+    [
+      67,
+      "default",
+      "claude-haiku-5-5"
+    ],
+    [
+      67,
+      "default",
+      "claude-opus-4-8"
+    ],
+    [
+      67,
+      "default",
+      "claude-opus-5"
+    ],
+    [
+      67,
+      "default",
+      "claude-opus-5-5"
+    ],
+    [
+      67,
+      "default",
+      "claude-sonnet-4-6"
+    ],
+    [
+      67,
+      "default",
+      "claude-sonnet-5"
+    ],
+    [
+      67,
+      "default",
+      "claude-sonnet-5-5"
+    ],
+    [
+      68,
+      "default",
+      "claude-fable-5-1"
+    ],
+    [
+      68,
+      "default",
+      "claude-fable-5-2"
+    ],
+    [
+      68,
+      "default",
+      "claude-haiku-4-5"
+    ],
+    [
+      68,
+      "default",
+      "claude-haiku-5-5"
+    ],
+    [
+      68,
+      "default",
+      "claude-opus-4-8"
+    ],
+    [
+      68,
+      "default",
+      "claude-opus-5"
+    ],
+    [
+      68,
+      "default",
+      "claude-opus-5-5"
+    ],
+    [
+      68,
+      "default",
+      "claude-sonnet-4-6"
+    ],
+    [
+      68,
+      "default",
+      "claude-sonnet-5"
+    ],
+    [
+      68,
+      "default",
+      "claude-sonnet-5-5"
+    ],
+    [
+      72,
+      "default",
+      "claude-fable-5-1"
+    ],
+    [
+      72,
+      "default",
+      "claude-fable-5-2"
+    ],
+    [
+      72,
+      "default",
+      "claude-haiku-4-5"
+    ],
+    [
+      72,
+      "default",
+      "claude-haiku-5-5"
+    ],
+    [
+      72,
+      "default",
+      "claude-opus-4-8"
+    ],
+    [
+      72,
+      "default",
+      "claude-opus-5"
+    ],
+    [
+      72,
+      "default",
+      "claude-opus-5-5"
+    ],
+    [
+      72,
+      "default",
+      "claude-sonnet-4-6"
+    ],
+    [
+      72,
+      "default",
+      "claude-sonnet-5"
+    ],
+    [
+      72,
+      "default",
+      "claude-sonnet-5-5"
+    ],
+    [
+      73,
+      "default",
+      "codex-auto-review"
+    ],
+    [
+      73,
+      "default",
+      "gpt-6-astra"
+    ],
+    [
+      73,
+      "default",
+      "gpt-6-sol"
+    ],
+    [
+      73,
+      "default",
+      "gpt-6.1-sol"
+    ],
+    [
+      73,
+      "default",
+      "gpt-6.1-terra"
+    ],
+    [
+      73,
+      "default",
+      "gpt-6.2-astra"
+    ],
+    [
+      73,
+      "default",
+      "gpt-6.2-sol"
+    ],
+    [
+      73,
+      "default",
+      "gpt-6.3-astra"
+    ],
+    [
+      101,
+      "default",
+      "codex-auto-review"
+    ],
+    [
+      101,
+      "default",
+      "gpt-6-astra"
+    ],
+    [
+      101,
+      "default",
+      "gpt-6-sol"
+    ],
+    [
+      101,
+      "default",
+      "gpt-6.1-sol"
+    ],
+    [
+      101,
+      "default",
+      "gpt-6.1-terra"
+    ],
+    [
+      101,
+      "default",
+      "gpt-6.2-astra"
+    ],
+    [
+      101,
+      "default",
+      "gpt-6.2-sol"
+    ],
+    [
+      102,
+      "default",
+      "gpt-6-astra"
+    ],
+    [
+      102,
+      "default",
+      "gpt-6-sol"
+    ],
+    [
+      102,
+      "default",
+      "gpt-6.1-sol"
+    ],
+    [
+      102,
+      "default",
+      "gpt-6.2-astra"
+    ],
+    [
+      102,
+      "default",
+      "gpt-6.2-sol"
+    ],
+    [
+      102,
+      "default",
+      "gpt-6.3-astra"
+    ],
+    [
+      106,
+      "default",
+      "claude-fable-5"
+    ],
+    [
+      106,
+      "default",
+      "claude-fable-5-1"
+    ],
+    [
+      106,
+      "default",
+      "claude-fable-5-2"
+    ],
+    [
+      106,
+      "default",
+      "claude-haiku-4-5"
+    ],
+    [
+      106,
+      "default",
+      "claude-haiku-5-5"
+    ],
+    [
+      106,
+      "default",
+      "claude-opus-4-6"
+    ],
+    [
+      106,
+      "default",
+      "claude-opus-4-7"
+    ],
+    [
+      106,
+      "default",
+      "claude-opus-4-8"
+    ],
+    [
+      106,
+      "default",
+      "claude-opus-5"
+    ],
+    [
+      106,
+      "default",
+      "claude-opus-5-5"
+    ],
+    [
+      106,
+      "default",
+      "claude-sonnet-4-6"
+    ],
+    [
+      106,
+      "default",
+      "claude-sonnet-5"
+    ],
+    [
+      106,
+      "default",
+      "claude-sonnet-5-5"
+    ],
+    [
+      108,
+      "default",
+      "gpt-6.3-astra"
+    ]
+  ],
+  "consistency": {
+    "channel_count_matches": true,
+    "ability_count_matches": true,
+    "only_astra_kept_on_swbs": true,
+    "hl_terra_disabled_exception_retained": true
+  },
+  "known_database_identity_for_verification": {
+    "database": "newapi",
+    "note": "system_identifier verified against live readonly export; value not duplicated here"
+  },
+  "excluded_closed_astra_still_in_production": [
+    {
+      "channel_id": 23,
+      "group": "default",
+      "model": "gpt-6.3-astra",
+      "enabled": false,
+      "action": "filtered_from_QUERY_and_allowlist; keep closed"
+    },
+    {
+      "channel_id": 73,
+      "group": "default",
+      "model": "gpt-6.3-astra",
+      "enabled": false,
+      "action": "filtered_from_QUERY_and_allowlist; keep closed"
+    },
+    {
+      "channel_id": 101,
+      "group": "default",
+      "model": "gpt-6.3-astra",
+      "enabled": false,
+      "action": "filtered_from_QUERY_and_allowlist; keep closed"
+    },
+    {
+      "channel_id": 2,
+      "group": "default",
+      "model": "gpt-6.3-astra",
+      "enabled": true,
+      "action": "filtered_from_QUERY_and_allowlist so gradual ability-weight taper and later disable/model-list removal do not drift the 90m controller; production row not changed by this exclusion"
+    }
+  ],
+  "added_106_abilities_from_live": [
+    {
+      "channel_id": 106,
+      "group": "default",
+      "model": "claude-fable-5",
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "channel_id": 106,
+      "group": "default",
+      "model": "claude-fable-5-1",
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "channel_id": 106,
+      "group": "default",
+      "model": "claude-fable-5-2",
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "channel_id": 106,
+      "group": "default",
+      "model": "claude-haiku-4-5",
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "channel_id": 106,
+      "group": "default",
+      "model": "claude-haiku-5-5",
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "channel_id": 106,
+      "group": "default",
+      "model": "claude-opus-4-6",
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "channel_id": 106,
+      "group": "default",
+      "model": "claude-opus-4-7",
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "channel_id": 106,
+      "group": "default",
+      "model": "claude-opus-4-8",
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "channel_id": 106,
+      "group": "default",
+      "model": "claude-opus-5",
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "channel_id": 106,
+      "group": "default",
+      "model": "claude-opus-5-5",
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "channel_id": 106,
+      "group": "default",
+      "model": "claude-sonnet-4-6",
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "channel_id": 106,
+      "group": "default",
+      "model": "claude-sonnet-5",
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    },
+    {
+      "channel_id": 106,
+      "group": "default",
+      "model": "claude-sonnet-5-5",
+      "enabled": true,
+      "weight": 2,
+      "priority": 7
+    }
+  ],
+  "historical_69_snapshot_retained_unmodified": true,
+  "channel_26_in_scope": {
+    "id": 26,
+    "live_name": "[KRL]-GPT-0.15",
+    "status": 1,
+    "weight": 45,
+    "action": "re-included in autoweight scope; production weight left at 45; no production write"
+  },
+  "snapshot_models_normalization": {
+    "channel_id": 2,
+    "drop_model_token": "gpt-6.3-astra",
+    "reason": "23:40 hard cut is planned to remove gpt-6.3-astra from #2 models list; snapshot compares channels.models"
+  },
+  "added_102_abilities_from_live": [
+    [
+      102,
+      "default",
+      "gpt-6-astra"
+    ],
+    [
+      102,
+      "default",
+      "gpt-6-sol"
+    ],
+    [
+      102,
+      "default",
+      "gpt-6.1-sol"
+    ],
+    [
+      102,
+      "default",
+      "gpt-6.2-astra"
+    ],
+    [
+      102,
+      "default",
+      "gpt-6.2-sol"
+    ],
+    [
+      102,
+      "default",
+      "gpt-6.3-astra"
+    ]
+  ],
+  "added_108_abilities_from_live": [
+    [
+      108,
+      "default",
+      "gpt-6.3-astra"
+    ]
+  ],
+  "added_23_73_gpt63_astra_from_live": [
+    [
+      23,
+      "default",
+      "gpt-6.3-astra"
+    ],
+    [
+      73,
+      "default",
+      "gpt-6.3-astra"
+    ]
+  ]
+}

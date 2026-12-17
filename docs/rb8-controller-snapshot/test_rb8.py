@@ -105,7 +105,7 @@ class RB8Tests(unittest.TestCase):
   for c in b['channels']:c['models']='fixture'
   b=rb8.w.canon(b);target={c['id']:50 for c in b['channels']};target[2]=30
   after,sql,rollback=rb8.build_tx(b,target)
-  self.assertNotIn('SET priority',sql);self.assertNotIn('SET status',sql);self.assertNotIn('SET enabled',sql);self.assertEqual(len(after['abilities']),85);self.assertEqual(len(after['abilities']),len(b['abilities']))
+  self.assertNotIn('SET priority',sql);self.assertNotIn('SET status',sql);self.assertNotIn('SET enabled',sql);self.assertEqual(len(after['abilities']),87);self.assertEqual(len(after['abilities']),len(b['abilities']))
   for name in ['nan','extra','missing','disabled']:
    bad=copy.deepcopy(b);t=dict(target)
    if name=='nan':t[2]=math.nan
@@ -117,12 +117,12 @@ class RB8Tests(unittest.TestCase):
   for line in txt.splitlines():
    if line.startswith('|'):self.assertEqual(line.count('|'),7)
 
- def test_allowlist_85_and_authorized_disable_exception(self):
+ def test_allowlist_87_and_authorized_disable_exception(self):
   b=json.loads(rb8.w.BASE.read_text());b['database_identity']={'database':'newapi','system_identifier':rb8.w.EXPECTED_SYSTEM_IDENTIFIER}
   for c in b['channels']:c['models']='fixture'
   b=rb8.w.canon(b)
   names={c['id']:c['name'] for c in b['channels']}
-  self.assertEqual(len(b['abilities']),85)
+  self.assertEqual(len(b['abilities']),87)
   self.assertFalse(any(a['model'] in ('gpt-5.6-sol','gpt-5.6-terra') for a in b['abilities']))
   self.assertEqual(names[2],'[SWBS]-GPT-0.16');self.assertEqual(names[73],'[HL]-GPT-0.13');self.assertEqual(names[23],'[BL]-GPT-0.13')
   self.assertNotIn(32, names)
@@ -134,8 +134,9 @@ class RB8Tests(unittest.TestCase):
    for model in models:
     self.assertTrue(any(a['channel_id']==cid and a['group']=='default' and a['model']==model and a['enabled'] is True for a in b['abilities']))
   self.assertFalse(any(a['channel_id']==2 and a['group']=='default' and a['model']=='gpt-6.3-astra' for a in b['abilities']))
-  for cid in (23,73,101):
-   self.assertFalse(any(a['channel_id']==cid and a['group']=='default' and a['model']=='gpt-6.3-astra' for a in b['abilities']))
+  self.assertFalse(any(a['channel_id']==101 and a['group']=='default' and a['model']=='gpt-6.3-astra' for a in b['abilities']))
+  for cid in (23,73):
+   self.assertTrue(any(a['channel_id']==cid and a['group']=='default' and a['model']=='gpt-6.3-astra' and a['enabled'] is True and a['priority']==10 for a in b['abilities']))
   self.assertTrue(any(a['channel_id']==26 and a['group']=='default' and a['model']=='gpt-6.3-astra' and a['enabled'] is True and a['priority']==10 for a in b['abilities']))
   self.assertTrue(any(c['id']==106 and c['name']=='[MDKJ]-CC-0.9' for c in b['channels']))
   self.assertTrue(any(c['id']==26 and c['name']=='[KRL]-GPT-0.15' and c['status']==1 for c in b['channels']))

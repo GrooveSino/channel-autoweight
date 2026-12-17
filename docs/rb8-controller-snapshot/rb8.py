@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evidence-only 8/74 weight controller. The second algorithm may honestly abstain.
+"""Evidence-only 9/77 weight controller. The second algorithm may honestly abstain.
 No probing, application config edits, priority/status writes, or scheduling API.
 """
 import argparse,copy,datetime as dt,fcntl,hashlib,json,math,os,statistics,subprocess,sys,tempfile
@@ -40,7 +40,7 @@ WITH raw AS (
  CASE WHEN type=5 AND (content ILIKE '%currently busy%' OR content ILIKE '%server is busy%' OR content ILIKE '%overloaded%' OR content ILIKE '%timed out%' OR content ILIKE '%Concurrency limit exceeded%' OR content ILIKE '%Model service temporarily limited%' OR content ~ 'status_code=(408|429|5[0-9][0-9])') THEN 'channel'
  WHEN type=5 AND (content ILIKE '%client_gone%' OR content ILIKE '%Client connection closed%' OR content ILIKE '%cancel%' OR content ~ 'status_code=4[0-9][0-9]') THEN 'client'
  WHEN type=5 THEN 'unknown' ELSE NULL END error_class
- FROM logs WHERE channel_id IN (2,23,67,68,72,73,101,106) AND type IN (2,5)
+ FROM logs WHERE channel_id IN (2,23,67,68,72,73,101,104,106) AND type IN (2,5)
  AND created_at>=extract(epoch FROM now())::bigint-7200 AND created_at<extract(epoch FROM now())::bigint
  AND coalesce(token_id,0) NOT IN (0,38,1305,1318)
 ), safe AS (
@@ -187,7 +187,7 @@ def apply_caps(target,configs,cutoff):
 
 def build_tx(before,target):
  rounds=[]
- for ids in [[2,23,73,101],[67,68,72,106]]:
+ for ids in [[2,23,73,101,104],[67,68,72,106]]:
   old={str(c['id']):c['weight'] for c in before['channels'] if c['id'] in ids}
   rounds.append({'old':old,'dry_run':True,'applied':False,'system_target':{str(i):target[i] for i in ids}})
  w.validate(before,rounds)
@@ -247,7 +247,7 @@ def main():
  cfgbytes=[p.read_bytes() for p in CONFIGS];cfghash=[hashlib.sha256(b).hexdigest() for b in cfgbytes];cfg=[json.loads(b) for b in cfgbytes]
  state_before=KRL.read_bytes();ks=json.loads(state_before);save(folder/'krl-state-before.json',ks)
  sql=export_sql();save(folder/'export.sql',sql);data=json.loads(db(sql,folder,'export'));save(folder/'export.json',data)
- before=w.canon(data['snapshot']);assert len(before['channels'])==8 and len(before['abilities'])==74
+ before=w.canon(data['snapshot']);assert len(before['channels'])==9 and len(before['abilities'])==77
  schema=data['schema'];assert schema['custom_triggers']==0 and len(schema['weights'])==2 and all(v['type']=='int8' for v in schema['weights'])
  current={c['id']:c['weight'] for c in before['channels']}
  # Old KRL STATE last_verified_weight is frozen historical (that file is no longer written).

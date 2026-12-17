@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "manifest_sha256": "9e9a2bae18b0ba09404c6116d2c235fea1f8b1504efbcdb53059b3484cdbb2b7",
+  "manifest_sha256": "2152516a8dcb0db2526ad1ae3b244f633ebca5e86c2397fefc92cb35407991e1",
   "checks": [
     "controller Python 10 tests (77-key live allowlist: 9 active channels on fiberstate-reverix native PG17 newapi; adds re-enabled #104 [SJ]-GPT-0.15 with 3 default astra abilities; #2 SWBS gpt-6.1-terra and #2/#23/#73/#101 gpt-6.3-astra included; disabled #26 [KRL]-GPT-0.15 stays out; validate allows [HL]-GPT-0.13 and [HL]-GPT-0.16 default gpt-6.1-terra enabled=False)",
     "isolated PostgreSQL17 weight_sql builder 0/50 apply+rollback, drift rejection, ability insertion rejection, production_access false",
@@ -20,17 +20,18 @@
       "ability insertion rejected",
       "rollback external drift rejected",
       "disabled/extra/missing/out-of-range rejected",
-      "allowlist 73 fiberstate drop #102 and disabled #26, include #2/#23/#73/#101 gpt-6.3-astra, no SWBS terra on live #2, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
+      "allowlist 77 fiberstate adds #104 [SJ]-GPT-0.15 3 astra, drop #102 and disabled #26, include #2/#23/#73/#101 gpt-6.3-astra and #2 SWBS gpt-6.1-terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
       "HL terra disabled exception validate and weight-only SQL",
-      "other disabled ability rejected"
+      "other disabled ability rejected",
+      "en_US.UTF-8 collation: abilities ordered by COLLATE \"C\" like canon(), gpt-6-astra/gpt-6.1-sol mixed, apply+rollback+drift rejection"
     ],
     "production_access": false,
-    "root": "/tmp/weight-only-test-upg4s4jp"
+    "root": "/tmp/weight-only-test-9ov__43s"
   },
   "allowlist": "/workspace/ops/channel-weight-only/authorization/20261218-0158+0800-live77-fiberstate-add104-sj-astra-ability-keys.json",
   "allowlist_sha256": "7aa3c087787ed4db0b07898d20141f75a1660a310aab5f89e71caa5ae4ebaafb",
   "previous_allowlist_sha256": "791854c6a19e4ecaa50203f67eff06936960114434ad65afe2739db955cb0662",
-  "amendment": "2026-12-18 01:58 Asia/Shanghai: per Groove shenji onboarding in 🫀主站总领 and Leader 01:57 coordination, add #104 [SJ]-GPT-0.15 (status=1, weight=36, priority=10, 3 default astra abilities) to active allowlist/STATE (9 active channels / 77 abilities on fiberstate-reverix); disabled #26 stays untouched; UNCERTAIN.json & COLLATE \"C\" fix remain pending Groove 1:1 confirmation. No mid-cycle --apply.",
+  "amendment": "2026-12-18 02:1x Asia/Shanghai: Groove authorized (t113s997) COLLATE \"C\" ordering fix and clearing the 01:37 UNCERTAIN latch; Groove (t114u) asked for an immediate --apply after acceptance. Scope unchanged: 9 active channels / 77 abilities incl. #104 [SJ]-GPT-0.15; disabled #26 untouched.",
   "main_sha_pin": "88e0646ff79d8b99e27164c6ae6267aa505a234b",
   "pg_test": {
     "passed": true,
@@ -44,9 +45,20 @@
       "disabled/extra/missing/out-of-range rejected",
       "allowlist 77 fiberstate adds #104 [SJ]-GPT-0.15 3 astra, drop #102 and disabled #26, include #2/#23/#73/#101 gpt-6.3-astra and #2 SWBS gpt-6.1-terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
       "HL terra disabled exception validate and weight-only SQL",
-      "other disabled ability rejected"
+      "other disabled ability rejected",
+      "en_US.UTF-8 collation: abilities ordered by COLLATE \"C\" like canon(), gpt-6-astra/gpt-6.1-sol mixed, apply+rollback+drift rejection"
     ],
     "production_access": false,
-    "root": "/tmp/weight-only-test-fs39vbdk"
+    "root": "/tmp/weight-only-test-9ov__43s"
+  },
+  "collate_c_fix": {
+    "at": "2026-12-18 Asia/Shanghai",
+    "authorized_by": [
+      "t113s997",
+      "t114u"
+    ],
+    "change": "weight_sql.QUERY abilities ORDER BY channel_id, \"group\" COLLATE \"C\", model COLLATE \"C\" so the preimage/readback guard matches Python canon() code-point order on fiberstate en_US.UTF-8 (PG17)",
+    "regression": "test_weight_sql.py adds isolated en_US.UTF-8 PG17 cluster (test-locales/en_US.UTF-8) mixing gpt-6-astra/gpt-6.1-sol; fails on pre-fix weight_sql.py",
+    "pre_fix_backup": "/workspace/ops/rb8-v2-20261125/pre-collate-c-20261218-0208"
   }
 }

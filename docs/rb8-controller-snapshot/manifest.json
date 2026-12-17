@@ -5,10 +5,10 @@
   "sha256": {
     "/workspace/ops/rb8-v2-20261125/rb8.py": "6927142195a8c929e920c2fdbc171dfcd3aba14d8585af3f86fec6554d363dbd",
     "/workspace/ops/rb8-v2-20261125/policy.json": "db9e7acdb54edc15ef243279c07684e2f4b544c80823bc09f6b9130bb41a17f1",
-    "/workspace/ops/rb8-v2-20261125/weight_sql.py": "c09c458b9be6ffcb0f286051c5e0add84e70c7b9331b71cb35d8bf94cc15655e",
+    "/workspace/ops/rb8-v2-20261125/weight_sql.py": "cf9482780612a536ac66f708bb797ddba6df40c5c6023decc08415b77463a562",
     "/workspace/ops/rb8-v2-20261125/awfirstpass": "516e9794c4535882953eceb7526704e438855bb4d0ab7e6d30341dfe4fda3957",
     "/workspace/ops/rb8-v2-20261125/test_rb8.py": "2623e1d5b1df585eeca5ecb8364f13a2e782ee8e22ea94bfdf5f949c6db26cf9",
-    "/workspace/ops/rb8-v2-20261125/test_weight_sql.py": "df0b9150003c9fa1d5334583fa1914b1801c15a83a9bfdfc3f1f5407eaef9fa3",
+    "/workspace/ops/rb8-v2-20261125/test_weight_sql.py": "ce5d1c267195cdbbc12632f08be1fae3fce5f87b88ad976e56fb865f8c547069",
     "/workspace/rb8-main-v2-20261125/firstpass/policy.go": "2ab5c6bedc646bc6f3d8cc1980d2e5e1cec1be28a77f016a9db68ecda31279b2",
     "/workspace/rb8-main-v2-20261125/firstpass/strength.go": "5e66d456f0a9c6efc71e143584655803f3553b7da6bd2a610cb5b430ad6d85d7",
     "/workspace/rb8-main-v2-20261125/firstpass/production_scale_test.go": "f3f6876f248687d502417910e4d3e2f2442f597835b9bdccad861d2b8360f01d",

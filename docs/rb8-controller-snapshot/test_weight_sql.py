@@ -122,6 +122,50 @@ try:
  try: w.validate(other,rs)
  except ValueError: pass
  else: raise AssertionError('other disabled ability accepted')
- print(json.dumps({'passed':True,'tests':['real PostgreSQL17 unified runner builder 0 and 50 apply+rollback','exact unequal ability rollback','outside scope unchanged','concurrent drift rejected','ability insertion rejected','rollback external drift rejected','disabled/extra/missing/out-of-range rejected','allowlist 77 fiberstate adds #104 [SJ]-GPT-0.15 3 astra, drop #102 and disabled #26, include #2/#23/#73/#101 gpt-6.3-astra and #2 SWBS gpt-6.1-terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review','HL terra disabled exception validate and weight-only SQL','other disabled ability rejected'],'production_access':False,'root':str(root)},ensure_ascii=False))
+ # Regression (2026-12-18): fiberstate newapi uses en_US.UTF-8, where gpt-6.1-sol sorts before gpt-6-astra.
+ # The preimage/readback guard must order abilities exactly like Python canon() (code points), i.e. COLLATE "C".
+ assert 'ORDER BY channel_id,"group" COLLATE "C",model COLLATE "C"' in w.QUERY
+ loc=Path(__file__).resolve().with_name('test-locales')
+ assert (loc/'en_US.UTF-8').is_dir(),'en_US.UTF-8 test locale missing'
+ root2=Path(tempfile.mkdtemp(prefix='weight-only-test-enus-',dir='/tmp')); os.chmod(root2,0o700)
+ env2=dict(env,PGHOST=str(root2),PGPORT='55440',LOCPATH=str(loc))
+ def query2(sql,ok=True):
+  r=subprocess.run([str(PG/'psql'),'-X','-qAt','-v','ON_ERROR_STOP=1'],input=sql,env=env2,capture_output=True,text=True)
+  if ok and r.returncode: raise AssertionError(r.stderr)
+  if not ok and not r.returncode: raise AssertionError('unsafe mutation was not rejected')
+  return r.stdout.strip()
+ try:
+  run([str(PG/'initdb'),'-D',str(root2/'data'),'-A','trust','--no-instructions','--locale=en_US.UTF-8'],env=env2)
+  run([str(PG/'pg_ctl'),'-D',str(root2/'data'),'-l',str(root2/'postgres.log'),'-o',f"-h '' -k {root2} -p 55440",'-w','start'],env=env2)
+  run([str(PG/'createdb'),'newapi'],env=env2)
+  assert query2("SELECT datcollate FROM pg_database WHERE datname=current_database()")=='en_US.UTF-8'
+  assert query2("SELECT string_agg(m,',' ORDER BY m) FROM (VALUES ('gpt-6-astra'),('gpt-6.1-sol')) v(m)")=='gpt-6.1-sol,gpt-6-astra','fixture locale does not reproduce en_US ordering'
+  w.EXPECTED_SYSTEM_IDENTIFIER=query2('SELECT system_identifier::text FROM pg_control_system();') # isolated test cluster only
+  query2('CREATE TABLE channels(id integer PRIMARY KEY,name text,status integer,weight bigint,priority integer,"group" text,models text); CREATE TABLE abilities("group" text,model text,channel_id integer,enabled boolean,weight bigint,priority integer,PRIMARY KEY("group",model,channel_id));')
+  for c in b['channels']:
+   vals=[str(c['id']),w.quote(c['name']),str(c['status']),str(c['weight']),str(c['priority']),w.quote(c['group']),w.quote('fixture-models')]
+   query2('INSERT INTO channels VALUES('+','.join(vals)+');')
+  for a in b['abilities']:
+   vals=[w.quote(a['group']),w.quote(a['model']),str(a['channel_id']),str(a['enabled']).lower(),str(a['weight']),str(a['priority'])]
+   query2('INSERT INTO abilities VALUES('+','.join(vals)+');')
+  raw2=json.loads(query2('BEGIN READ ONLY; '+w.QUERY+';ROLLBACK;'))
+  assert any(a['model']=='gpt-6-astra' for a in raw2['abilities']) and any(a['model']=='gpt-6.1-sol' for a in raw2['abilities'])
+  assert raw2['abilities']==w.canon(raw2)['abilities'],'DB ability order differs from Python canon()'
+  keys2=[(a['channel_id'],a['group'],a['model']) for a in raw2['abilities']]
+  assert keys2==sorted(keys2)
+  s2=w.canon(raw2);rs2=[]
+  for kind,ids in [('gpt',[2,23,73,101,104]),('cc',[67,68,72,106])]:
+   old={str(c['id']):c['weight'] for c in s2['channels'] if c['id'] in ids};r={'dry_run':True,'applied':False,'old':old,'system_target':dict(old)}
+   if kind=='gpt': r['system_target']['2']=50 if old['2']!='50' else 49
+   rs2.append(r)
+  exp2,ap2,rb2=rb8.build_tx(s2,{**{c['id']:c['weight'] for c in s2['channels']},2:int(rs2[0]['system_target']['2'])})
+  query2(ap2);got2=w.canon(json.loads(query2('BEGIN READ ONLY; '+w.QUERY+';ROLLBACK;')))
+  assert got2==exp2,'en_US apply/readback mismatch'
+  query2(rb2);assert w.canon(json.loads(query2('BEGIN READ ONLY; '+w.QUERY+';ROLLBACK;')))==s2
+  query2('UPDATE channels SET weight=7 WHERE id=2;');query2(ap2,ok=False)
+  assert query2('SELECT weight FROM channels WHERE id=2')=='7'
+ finally:
+  subprocess.run([str(PG/'pg_ctl'),'-D',str(root2/'data'),'-m','fast','-w','stop'],capture_output=True,env=env2)
+ print(json.dumps({'passed':True,'tests':['real PostgreSQL17 unified runner builder 0 and 50 apply+rollback','exact unequal ability rollback','outside scope unchanged','concurrent drift rejected','ability insertion rejected','rollback external drift rejected','disabled/extra/missing/out-of-range rejected','allowlist 77 fiberstate adds #104 [SJ]-GPT-0.15 3 astra, drop #102 and disabled #26, include #2/#23/#73/#101 gpt-6.3-astra and #2 SWBS gpt-6.1-terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review','HL terra disabled exception validate and weight-only SQL','other disabled ability rejected','en_US.UTF-8 collation: abilities ordered by COLLATE "C" like canon(), gpt-6-astra/gpt-6.1-sol mixed, apply+rollback+drift rejection'],'production_access':False,'root':str(root)},ensure_ascii=False))
 finally:
  subprocess.run([str(PG/'pg_ctl'),'-D',str(root/'data'),'-m','fast','-w','stop'],capture_output=True)

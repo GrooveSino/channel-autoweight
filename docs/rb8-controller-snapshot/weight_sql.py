@@ -8,7 +8,7 @@ BASE=Path('/workspace/ops/channel-weight-only/authorization/20261218-0158+0800-l
 QUERY="""SELECT jsonb_build_object(
 'database_identity',jsonb_build_object('database',current_database(),'system_identifier',(SELECT system_identifier::text FROM pg_control_system())),
 'channels',(SELECT jsonb_agg(to_jsonb(c) ORDER BY id) FROM (SELECT id,name,status,weight,priority,"group",models FROM channels WHERE id IN (2,23,67,68,72,73,101,104,106)) c),
-'abilities',(SELECT jsonb_agg(to_jsonb(a) ORDER BY channel_id,"group",model) FROM (SELECT "group",model,channel_id,enabled,weight,priority FROM abilities WHERE channel_id IN (2,23,67,68,72,73,101,104,106)) a))"""
+'abilities',(SELECT jsonb_agg(to_jsonb(a) ORDER BY channel_id,"group" COLLATE "C",model COLLATE "C") FROM (SELECT "group",model,channel_id,enabled,weight,priority FROM abilities WHERE channel_id IN (2,23,67,68,72,73,101,104,106)) a))"""
 def quote(s): return "'"+s.replace("'","''")+"'"
 def canon(d):
  d=copy.deepcopy(d)

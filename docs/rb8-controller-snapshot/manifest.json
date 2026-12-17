@@ -3,18 +3,18 @@
   "local_branch": "rb8/main-v2-20261125",
   "source_repo": "https://github.com/GrooveSino/channel-autoweight",
   "sha256": {
-    "/workspace/ops/rb8-v2-20261125/rb8.py": "d57455a63a7bf443b0f0379217c8ddaca4dee1e21ebb569eff96f5578c70351a",
-    "/workspace/ops/rb8-v2-20261125/policy.json": "007f2fe008345b8ac9a1fe5092a3efbe9406438749e8647e884d47120fb959d4",
-    "/workspace/ops/rb8-v2-20261125/weight_sql.py": "a775f9d808b1faef7c55c10699363999b9d84b6f0db7797b246895efd7de7bce",
+    "/workspace/ops/rb8-v2-20261125/rb8.py": "ffc1aa3ae5010284c5a57af1775b2b10436e58acb5692d0184d6ba2735246d22",
+    "/workspace/ops/rb8-v2-20261125/policy.json": "0f5637e0e88ebcedbc1f5b40698cfc615da05bee917548d625522829459bc0bc",
+    "/workspace/ops/rb8-v2-20261125/weight_sql.py": "3ac993794843a152d48814e45ea564744e9ffce62af38b65b7e04c0ff873d14d",
     "/workspace/ops/rb8-v2-20261125/awfirstpass": "516e9794c4535882953eceb7526704e438855bb4d0ab7e6d30341dfe4fda3957",
-    "/workspace/ops/rb8-v2-20261125/test_rb8.py": "27b846df73e138f34ab566bef355e1d45a67d266d1d04996ba6c6129be16a3ed",
-    "/workspace/ops/rb8-v2-20261125/test_weight_sql.py": "18f19caed4bd92d63e2df158fbcf59ffc1525f65e29e03697343be77c575b1ee",
+    "/workspace/ops/rb8-v2-20261125/test_rb8.py": "9dd3b1da536e662a2063eb9b5194dba32d3f511de986d55f0f4767c971b4963c",
+    "/workspace/ops/rb8-v2-20261125/test_weight_sql.py": "f23cae0339f368fbc286a42f9a0078a68f8b628727fd67eb89eff0eafce3aa59",
     "/workspace/rb8-main-v2-20261125/firstpass/policy.go": "2ab5c6bedc646bc6f3d8cc1980d2e5e1cec1be28a77f016a9db68ecda31279b2",
     "/workspace/rb8-main-v2-20261125/firstpass/strength.go": "5e66d456f0a9c6efc71e143584655803f3553b7da6bd2a610cb5b430ad6d85d7",
     "/workspace/rb8-main-v2-20261125/firstpass/production_scale_test.go": "f3f6876f248687d502417910e4d3e2f2442f597835b9bdccad861d2b8360f01d",
     "/workspace/rb8-main-v2-20261125/cmd/awfirstpass/main.go": "666c4ac1c962dc413e4d54343ed2ffd71fcce109a0a67b2b984a3bad0ab2dc7f",
     "/workspace/reports/ops/channel-autoweight-go/config.json": "d77ee51d2a69ccaec54da8404b11894491c25654e1a6040e3a62fdd56b0afe7a",
     "/workspace/reports/ops/channel-autoweight-claude/config.json": "cf15d93b4d129d1f8e9a2c462927b6ea09c3e06d73c590b85892267cba43b512",
-    "/workspace/ops/channel-weight-only/authorization/20261217-1342+0800-live87-reinclude-23-73-gpt63-astra-ability-keys.json": "45ae2b6dbbd9fb8a5bb330cfb453a72fd5592db9d8bb3d45442108bed74b799d"
+    "/workspace/ops/channel-weight-only/authorization/20261217-1522+0800-live86-drop108-ability-keys.json": "6f7f77a4154ac21373b3e482f7050f4d504072af8708f620749970498671ee0d"
   }
 }

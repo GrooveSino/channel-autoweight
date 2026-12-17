@@ -1,11 +1,11 @@
 {
   "passed": true,
-  "manifest_sha256": "2dc15ace62d95f79af588958f63d6bb675dadaf2e51afc648c02a96631c13ef6",
+  "manifest_sha256": "0d51edeaf503ac0a3b3798c02589805a316988b8f057a28f87f8fe4c7e04f301",
   "checks": [
-    "controller Python 10 tests (79-key live allowlist: 9 channels on fiberstate-reverix native PG17 newapi; drops deleted #102 [BL]-GPT-0.10; includes #2/#23 default/gpt-6.3-astra; excludes #73/#101 gpt-6.3-astra pending 00:00; keeps #26 [KRL]-GPT-0.15 at status=1 baseline; validate allows [HL]-GPT-0.13 and [HL]-GPT-0.16 default gpt-6.1-terra enabled=False; no #2 gpt-6.1-terra on live)",
+    "controller Python 10 tests (71-key live allowlist: 8 active channels on fiberstate-reverix native PG17 newapi; drops disabled #26 [KRL]-GPT-0.15 so 90m writes resume; includes #2/#23 default/gpt-6.3-astra; excludes #73/#101 gpt-6.3-astra pending 00:00; validate allows [HL]-GPT-0.13 and [HL]-GPT-0.16 default gpt-6.1-terra enabled=False)",
     "isolated PostgreSQL17 weight_sql builder 0/50 apply+rollback, drift rejection, ability insertion rejection, production_access false",
     "verify_install hashes and main_sha pin 88e0646",
-    "no production --apply in this migration; host switched from reverixai-personal-site Docker to fiberstate-reverix sudo -n -u postgres psql -d newapi; EXPECTED_SYSTEM_IDENTIFIER updated for new cluster",
+    "no mid-cycle production --apply; host fiberstate-reverix sudo -n -u postgres psql -d newapi; disabled #26/#104 untouched until re-enabled",
     "policy components e2e_tps 0.50, ttft 0.25, matched_e2e 0.25",
     "report rate column also shows gpt-6.2-sol TPS for the same monitoring window"
   ],
@@ -20,16 +20,16 @@
       "ability insertion rejected",
       "rollback external drift rejected",
       "disabled/extra/missing/out-of-range rejected",
-      "allowlist 79 fiberstate drop #102, include #2/#23 gpt-6.3-astra, exclude #73/#101 gpt-6.3-astra pending 00:00, keep #26 status=1 baseline, no SWBS terra on live #2, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
+      "allowlist 71 fiberstate drop #102 and disabled #26, include #2/#23 gpt-6.3-astra, exclude #73/#101 gpt-6.3-astra pending 00:00, no SWBS terra on live #2, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
       "HL terra disabled exception validate and weight-only SQL",
       "other disabled ability rejected"
     ],
     "production_access": false,
-    "root": "/tmp/weight-only-test-o0lq2b0g"
+    "root": "/tmp/weight-only-test-lrbxksx9"
   },
-  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261217-2040+0800-live79-fiberstate-drop102-include2-astra-exclude73-101-astra-ability-keys.json",
-  "allowlist_sha256": "0ba8b6a09e4fa19a8774dc8f50e8879fee5eb2f1349da0d2830f65863440ba97",
-  "previous_allowlist_sha256": "6f7f77a4154ac21373b3e482f7050f4d504072af8708f620749970498671ee0d",
-  "amendment": "2026-12-17 20:40 Asia/Shanghai: migrate 90m controller to fiberstate-reverix native PostgreSQL 17 newapi (9 channels / 79 abilities). Drop #102; include #2/#23 gpt-6.3-astra; exclude #73/#101 gpt-6.3-astra pending 00:00; keep #26 status=1 baseline while live status=2. No mid-cycle --apply.",
+  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261217-2252+0800-live71-fiberstate-drop26-disabled-ability-keys.json",
+  "allowlist_sha256": "8dad8e790fc0f0ca9f8edd452892531aced19ab092fcac4194e6d4c07bc35043",
+  "previous_allowlist_sha256": "0ba8b6a09e4fa19a8774dc8f50e8879fee5eb2f1349da0d2830f65863440ba97",
+  "amendment": "2026-12-17 22:52 Asia/Shanghai: per Groove 22:49 instruction in 🫀主站总领 and Leader 22:50 coordination, temporarily remove disabled #26 [KRL]-GPT-0.15 (status=2) from active allowlist/STATE so 8 active channels / 71 abilities resume normal 90m auto-weighting on fiberstate-reverix; disabled #26/#104 stay untouched and will be added when re-enabled; #73/#101 gpt-6.3-astra will be added after 00:00 enablement. No mid-cycle --apply.",
   "main_sha_pin": "88e0646ff79d8b99e27164c6ae6267aa505a234b"
 }

@@ -1,11 +1,11 @@
 {
   "passed": true,
-  "manifest_sha256": "c7403675a8644ca8deb21004941f3b02ab68a4b02f9d19b6d160f9680300507a",
+  "manifest_sha256": "6b07161c6b59160691654faf319cd804b97891914127f25037fb9bd9880db156",
   "checks": [
-    "controller Python 10 tests (78-key live allowlist: 9 channels including #26 [KRL]-GPT-0.15 and #106 [MDKJ]-CC-0.9; exclude #2 gpt-6.3-astra and closed astra on #23/#73/#101; snapshot omits gpt-6.3-astra token from #2 models; validate allows [HL]-GPT-0.13 and [HL]-GPT-0.16 default gpt-6.1-terra enabled=False)",
+    "controller Python 10 tests (84-key live allowlist: 10 channels including #102 [BL]-GPT-0.10 (6 abilities), #26 [KRL]-GPT-0.15, and #106 [MDKJ]-CC-0.9; exclude #2 gpt-6.3-astra and closed astra on #23/#73/#101; snapshot omits gpt-6.3-astra token from #2 models; validate allows [HL]-GPT-0.13 and [HL]-GPT-0.16 default gpt-6.1-terra enabled=False)",
     "isolated PostgreSQL17 weight_sql builder 0/50 apply+rollback, drift rejection, ability insertion rejection, production_access false",
     "verify_install hashes and main_sha pin 88e0646",
-    "no production --apply in this amendment; next scheduled 90-minute run is the first scheduled write after exclusion; production #2 gpt-6.3-astra ability weight not changed by the exclusion",
+    "no production --apply in this amendment; #102 [BL]-GPT-0.10 left at live weight 5; #26 [KRL]-GPT-0.15 stays in scope at pre-disable baseline per Groove 2026-12-17 10:48 answer",
     "policy components e2e_tps 0.50, ttft 0.25, matched_e2e 0.25",
     "report rate column also shows gpt-6.2-sol TPS for the same monitoring window"
   ],
@@ -20,16 +20,16 @@
       "ability insertion rejected",
       "rollback external drift rejected",
       "disabled/extra/missing/out-of-range rejected",
-      "allowlist 78 reincludes #26 and still drops closed astra on #23/#73/#101, excludes SWBS gpt-6.3-astra and keeps SWBS terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
+      "allowlist 84 adds #102 [BL]-GPT-0.10 (6 abilities), keeps #26 and still drops closed astra on #23/#73/#101, excludes SWBS gpt-6.3-astra and keeps SWBS terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
       "HL terra disabled plus SWBS terra enabled validate and weight-only SQL",
       "other disabled ability rejected"
     ],
     "production_access": false,
-    "root": "/tmp/weight-only-test-lsz5t1vl"
+    "root": "/tmp/weight-only-test-m89zamcu"
   },
-  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261216-1646+0800-live78-exclude-swbs-gpt63-astra-ability-keys.json",
-  "allowlist_sha256": "5e1a3cb71fd0d03f02fd135add8bd9ada7c5aaaafc99a22428add5cf95d632a4",
-  "previous_allowlist_sha256": "9aae9bfe0a375862e40ef2afd821012e69e9491b73e2b72aedbcf78b02d90e53",
-  "amendment": "2026-12-16 group: Groove replied 可以 to excluding #2 [SWBS]-GPT-0.16 default/gpt-6.3-astra from the auto-weight snapshot and allowlist, same pattern as closed astra on #23/#73/#101. Scope 9 channels / 78 abilities. Snapshot also omits gpt-6.3-astra from #2 models so the planned 23:40 model-list removal does not stop the controller. STATE aligned to the normalized live image. No mid-cycle --apply. Production ability left enabled at weight 48.",
+  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261217-1120+0800-live84-add102-ability-keys.json",
+  "allowlist_sha256": "c3fa47473030dd9c57844a5b4d4b8f2472e99c151e16a09d8fff858be9edf6c8",
+  "previous_allowlist_sha256": "5e1a3cb71fd0d03f02fd135add8bd9ada7c5aaaafc99a22428add5cf95d632a4",
+  "amendment": "2026-12-17 11:20 group 🫀主站总领: Groove authorized adding #102 [BL]-GPT-0.10 (6 GPT-6 abilities, weight 5, priority 10, status 1) into 90m auto-weighting. Scope expanded from 9 channels / 78 abilities to 10 channels / 84 abilities. #26 [KRL]-GPT-0.15 remains in scope at status=1 pre-disable baseline per Groove 10:48 decision; no mid-cycle --apply and no production write.",
   "main_sha_pin": "88e0646ff79d8b99e27164c6ae6267aa505a234b"
 }

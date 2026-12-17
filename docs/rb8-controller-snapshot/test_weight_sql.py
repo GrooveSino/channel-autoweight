@@ -26,7 +26,7 @@ try:
  query("INSERT INTO channels VALUES(999,'untouched',2,13,99,'other','other'); UPDATE abilities SET weight=11 WHERE channel_id=2 AND model='codex-auto-review';")
  snap=lambda: w.canon(json.loads(query('BEGIN READ ONLY; '+w.QUERY+';ROLLBACK;')))
  s=snap();rs=[]
- for kind,ids in [('gpt',[2,23,73,101,104]),('cc',[67,68,72,106])]:
+ for kind,ids in [('gpt',[2,23,73,101]),('cc',[67,68,72,106])]:
   old={str(c['id']):c['weight'] for c in s['channels'] if c['id'] in ids};r={'dry_run':True,'applied':False,'old':old,'system_target':dict(old)}
   if kind=='gpt': r['system_target']['2']=50
   rs.append(r)
@@ -69,9 +69,9 @@ try:
   try: w.validate(bad,rr)
   except ValueError: pass
   else: raise AssertionError(case)
- # 77-key allowlist (#104 [SJ]-GPT-0.15 3 astra abilities added;  (#2 [SWBS]-GPT-0.16 gpt-6.1-terra added;  (#26 disabled removed; #73/#101 gpt-6.3-astra added after 00:00 enablement; #106 [MDKJ]-CC-0.9 13 abilities; #2/#23 astra kept; HL terra disable exception retained).
+ # 74-key allowlist (dropped deleted #104 [SJ]-GPT-0.15;  (#2 [SWBS]-GPT-0.16 gpt-6.1-terra added;  (#26 disabled removed; #73/#101 gpt-6.3-astra added after 00:00 enablement; #106 [MDKJ]-CC-0.9 13 abilities; #2/#23 astra kept; HL terra disable exception retained).
  names={c['id']:c['name'] for c in s['channels']}
- assert len(b['abilities'])==77
+ assert len(b['abilities'])==74
  assert not any(a['model'] in ('gpt-5.6-sol','gpt-5.6-terra') for a in b['abilities'])
  assert names[2]=='[SWBS]-GPT-0.16' and names[73]=='[HL]-GPT-0.13' and names[23]=='[BL]-GPT-0.13'
  assert any(a['channel_id']==2 and a['group']=='default' and a['model']=='gpt-6.1-terra' and a['enabled'] is True and a['priority']==10 for a in b['abilities'])
@@ -85,7 +85,7 @@ try:
  assert not any(a['channel_id']==26 for a in b['abilities'])
  assert any(c['id']==106 and c['name']=='[MDKJ]-CC-0.9' for c in b['channels'])
  assert not any(c['id']==26 for c in b['channels'])
- assert len(b['channels'])==9
+ assert len(b['channels'])==8
  assert sum(1 for a in b['abilities'] if a['channel_id']==106)==13
  assert not any(c['id']==102 for c in b['channels'])
  assert not any(a['channel_id']==102 for a in b['abilities'])
@@ -154,7 +154,7 @@ try:
   keys2=[(a['channel_id'],a['group'],a['model']) for a in raw2['abilities']]
   assert keys2==sorted(keys2)
   s2=w.canon(raw2);rs2=[]
-  for kind,ids in [('gpt',[2,23,73,101,104]),('cc',[67,68,72,106])]:
+  for kind,ids in [('gpt',[2,23,73,101]),('cc',[67,68,72,106])]:
    old={str(c['id']):c['weight'] for c in s2['channels'] if c['id'] in ids};r={'dry_run':True,'applied':False,'old':old,'system_target':dict(old)}
    if kind=='gpt': r['system_target']['2']=50 if old['2']!='50' else 49
    rs2.append(r)
@@ -166,6 +166,6 @@ try:
   assert query2('SELECT weight FROM channels WHERE id=2')=='7'
  finally:
   subprocess.run([str(PG/'pg_ctl'),'-D',str(root2/'data'),'-m','fast','-w','stop'],capture_output=True,env=env2)
- print(json.dumps({'passed':True,'tests':['real PostgreSQL17 unified runner builder 0 and 50 apply+rollback','exact unequal ability rollback','outside scope unchanged','concurrent drift rejected','ability insertion rejected','rollback external drift rejected','disabled/extra/missing/out-of-range rejected','allowlist 77 fiberstate adds #104 [SJ]-GPT-0.15 3 astra, drop #102 and disabled #26, include #2/#23/#73/#101 gpt-6.3-astra and #2 SWBS gpt-6.1-terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review','HL terra disabled exception validate and weight-only SQL','other disabled ability rejected','en_US.UTF-8 collation: abilities ordered by COLLATE "C" like canon(), gpt-6-astra/gpt-6.1-sol mixed, apply+rollback+drift rejection'],'production_access':False,'root':str(root)},ensure_ascii=False))
+ print(json.dumps({'passed':True,'tests':['real PostgreSQL17 unified runner builder 0 and 50 apply+rollback','exact unequal ability rollback','outside scope unchanged','concurrent drift rejected','ability insertion rejected','rollback external drift rejected','disabled/extra/missing/out-of-range rejected','allowlist 74 fiberstate drops deleted #104 [SJ]-GPT-0.15, drop #102 and disabled #26, include #2/#23/#73/#101 gpt-6.3-astra and #2 SWBS gpt-6.1-terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review','HL terra disabled exception validate and weight-only SQL','other disabled ability rejected','en_US.UTF-8 collation: abilities ordered by COLLATE "C" like canon(), gpt-6-astra/gpt-6.1-sol mixed, apply+rollback+drift rejection'],'production_access':False,'root':str(root)},ensure_ascii=False))
 finally:
  subprocess.run([str(PG/'pg_ctl'),'-D',str(root/'data'),'-m','fast','-w','stop'],capture_output=True)

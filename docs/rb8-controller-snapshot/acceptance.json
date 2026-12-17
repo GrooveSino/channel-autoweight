@@ -1,11 +1,11 @@
 {
   "passed": true,
-  "manifest_sha256": "e918a9fdf2dcd971d0e8b645abf2efc5710f6607a65ab87d65d4da12c2985bae",
+  "manifest_sha256": "2dc15ace62d95f79af588958f63d6bb675dadaf2e51afc648c02a96631c13ef6",
   "checks": [
-    "controller Python 10 tests (86-key live allowlist: 10 channels, drops deleted #108 [HL]-GPT-0.09-6.3A, keeps #23/#73 default/gpt-6.3-astra, #102 [BL]-GPT-0.10, #26 [KRL]-GPT-0.15, and #106 [MDKJ]-CC-0.9; excludes #2 and #101 gpt-6.3-astra; snapshot omits gpt-6.3-astra token from #2 models; validate allows [HL]-GPT-0.13 and [HL]-GPT-0.16 default gpt-6.1-terra enabled=False)",
+    "controller Python 10 tests (79-key live allowlist: 9 channels on fiberstate-reverix native PG17 newapi; drops deleted #102 [BL]-GPT-0.10; includes #2/#23 default/gpt-6.3-astra; excludes #73/#101 gpt-6.3-astra pending 00:00; keeps #26 [KRL]-GPT-0.15 at status=1 baseline; validate allows [HL]-GPT-0.13 and [HL]-GPT-0.16 default gpt-6.1-terra enabled=False; no #2 gpt-6.1-terra on live)",
     "isolated PostgreSQL17 weight_sql builder 0/50 apply+rollback, drift rejection, ability insertion rejection, production_access false",
     "verify_install hashes and main_sha pin 88e0646",
-    "no production --apply in this amendment; #108 [HL]-GPT-0.09-6.3A verified deleted (0 rows); #26 [KRL]-GPT-0.15 stays in scope at pre-disable baseline per Groove 2026-12-17 10:48 answer",
+    "no production --apply in this migration; host switched from reverixai-personal-site Docker to fiberstate-reverix sudo -n -u postgres psql -d newapi; EXPECTED_SYSTEM_IDENTIFIER updated for new cluster",
     "policy components e2e_tps 0.50, ttft 0.25, matched_e2e 0.25",
     "report rate column also shows gpt-6.2-sol TPS for the same monitoring window"
   ],
@@ -20,16 +20,16 @@
       "ability insertion rejected",
       "rollback external drift rejected",
       "disabled/extra/missing/out-of-range rejected",
-      "allowlist 86 drops deleted #108, keeps #23/#73 gpt-6.3-astra and keeps #102 [BL]-GPT-0.10 (6 abilities), keeps #26 and still drops closed astra on #101, excludes SWBS gpt-6.3-astra and keeps SWBS terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
-      "HL terra disabled plus SWBS terra enabled validate and weight-only SQL",
+      "allowlist 79 fiberstate drop #102, include #2/#23 gpt-6.3-astra, exclude #73/#101 gpt-6.3-astra pending 00:00, keep #26 status=1 baseline, no SWBS terra on live #2, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
+      "HL terra disabled exception validate and weight-only SQL",
       "other disabled ability rejected"
     ],
     "production_access": false,
-    "root": "/tmp/weight-only-test-h1ozw9ni"
+    "root": "/tmp/weight-only-test-o0lq2b0g"
   },
-  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261217-1522+0800-live86-drop108-ability-keys.json",
-  "allowlist_sha256": "6f7f77a4154ac21373b3e482f7050f4d504072af8708f620749970498671ee0d",
-  "previous_allowlist_sha256": "45ae2b6dbbd9fb8a5bb330cfb453a72fd5592db9d8bb3d45442108bed74b799d",
-  "amendment": "2026-12-17 15:21 group 🫀主站总领: Groove notified deletion of #108 [HL]-GPT-0.09-6.3A (verified 0 rows in channels and abilities). Removed #108 and its 1 ability from 90m auto-weighting (10 channels / 86 abilities). #2 and #101 gpt-6.3-astra remain excluded; #26 remains in scope at status=1 pre-disable baseline per Groove 10:48 decision; no mid-cycle --apply and no production write.",
+  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261217-2040+0800-live79-fiberstate-drop102-include2-astra-exclude73-101-astra-ability-keys.json",
+  "allowlist_sha256": "0ba8b6a09e4fa19a8774dc8f50e8879fee5eb2f1349da0d2830f65863440ba97",
+  "previous_allowlist_sha256": "6f7f77a4154ac21373b3e482f7050f4d504072af8708f620749970498671ee0d",
+  "amendment": "2026-12-17 20:40 Asia/Shanghai: migrate 90m controller to fiberstate-reverix native PostgreSQL 17 newapi (9 channels / 79 abilities). Drop #102; include #2/#23 gpt-6.3-astra; exclude #73/#101 gpt-6.3-astra pending 00:00; keep #26 status=1 baseline while live status=2. No mid-cycle --apply.",
   "main_sha_pin": "88e0646ff79d8b99e27164c6ae6267aa505a234b"
 }

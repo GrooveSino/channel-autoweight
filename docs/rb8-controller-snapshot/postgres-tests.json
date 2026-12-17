@@ -1,1 +1,17 @@
-{"passed": true, "tests": ["real PostgreSQL17 unified runner builder 0 and 50 apply+rollback", "exact unequal ability rollback", "outside scope unchanged", "concurrent drift rejected", "ability insertion rejected", "rollback external drift rejected", "disabled/extra/missing/out-of-range rejected", "allowlist 79 reincludes #26 and still drops closed astra on #23/#73/#101, keeps SWBS gpt-6.3-astra and SWBS terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review", "HL terra disabled plus SWBS terra enabled validate and weight-only SQL", "other disabled ability rejected"], "production_access": false, "root": "/tmp/weight-only-test-lsz5t1vl"}
+{
+  "passed": true,
+  "tests": [
+    "real PostgreSQL17 unified runner builder 0 and 50 apply+rollback",
+    "exact unequal ability rollback",
+    "outside scope unchanged",
+    "concurrent drift rejected",
+    "ability insertion rejected",
+    "rollback external drift rejected",
+    "disabled/extra/missing/out-of-range rejected",
+    "allowlist 79 fiberstate drop #102, include #2/#23 gpt-6.3-astra, exclude #73/#101 gpt-6.3-astra pending 00:00, keep #26 status=1 baseline, no SWBS terra on live #2, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
+    "HL terra disabled exception validate and weight-only SQL",
+    "other disabled ability rejected"
+  ],
+  "production_access": false,
+  "root": "/tmp/weight-only-test-o0lq2b0g"
+}

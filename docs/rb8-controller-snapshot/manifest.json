@@ -3,18 +3,18 @@
   "local_branch": "rb8/main-v2-20261125",
   "source_repo": "https://github.com/GrooveSino/channel-autoweight",
   "sha256": {
-    "/workspace/ops/rb8-v2-20261125/rb8.py": "d6f6066891bb0b6bf9a9590dbee59854bf9a6a33bb9cfc2c8fef177a3b2d046b",
+    "/workspace/ops/rb8-v2-20261125/rb8.py": "68f4dc25abf216d46b8538db37c6050939130f20f6d844fd7f451b25e3699b7a",
     "/workspace/ops/rb8-v2-20261125/policy.json": "e22dcfdc9492c06c89a604a84de81dbcb334054f4788407dd6a06c2ffbf90096",
-    "/workspace/ops/rb8-v2-20261125/weight_sql.py": "6dd2666758c445eda6ea6fae837cef43ed811662a01e14b83b4863904d7808ee",
+    "/workspace/ops/rb8-v2-20261125/weight_sql.py": "11273d643596ff6959c5fdc0a3cb90044e0c833bd26154c8f16aedba4a7a35b6",
     "/workspace/ops/rb8-v2-20261125/awfirstpass": "516e9794c4535882953eceb7526704e438855bb4d0ab7e6d30341dfe4fda3957",
-    "/workspace/ops/rb8-v2-20261125/test_rb8.py": "62dcfc483a9e1de7669750682d026089db7dbad3ceb1f492f0d87e1a428f2289",
-    "/workspace/ops/rb8-v2-20261125/test_weight_sql.py": "7c914f54c6b7d1505629964f1139391e77bea420bbc8525739b5bc051b95622c",
+    "/workspace/ops/rb8-v2-20261125/test_rb8.py": "f8acc42285b00d8908f6410ee14f3d7fc9f121c96e92dbbdf095f16b3c080887",
+    "/workspace/ops/rb8-v2-20261125/test_weight_sql.py": "e953c2e103244f77a4ad6b30bf6d7067ecfb99f3fb1d3b288a45ee2184e7e291",
     "/workspace/rb8-main-v2-20261125/firstpass/policy.go": "2ab5c6bedc646bc6f3d8cc1980d2e5e1cec1be28a77f016a9db68ecda31279b2",
     "/workspace/rb8-main-v2-20261125/firstpass/strength.go": "5e66d456f0a9c6efc71e143584655803f3553b7da6bd2a610cb5b430ad6d85d7",
     "/workspace/rb8-main-v2-20261125/firstpass/production_scale_test.go": "f3f6876f248687d502417910e4d3e2f2442f597835b9bdccad861d2b8360f01d",
     "/workspace/rb8-main-v2-20261125/cmd/awfirstpass/main.go": "666c4ac1c962dc413e4d54343ed2ffd71fcce109a0a67b2b984a3bad0ab2dc7f",
     "/workspace/reports/ops/channel-autoweight-go/config.json": "d77ee51d2a69ccaec54da8404b11894491c25654e1a6040e3a62fdd56b0afe7a",
     "/workspace/reports/ops/channel-autoweight-claude/config.json": "cf15d93b4d129d1f8e9a2c462927b6ea09c3e06d73c590b85892267cba43b512",
-    "/workspace/ops/channel-weight-only/authorization/20261218-0005+0800-live73-fiberstate-add73-101-astra-ability-keys.json": "99b94f6666f32ba439fc4c8b9aeed4de39db5f686fbc9fcdf111f1d0e4d82a85"
+    "/workspace/ops/channel-weight-only/authorization/20261218-0122+0800-live74-fiberstate-add2-terra-ability-keys.json": "791854c6a19e4ecaa50203f67eff06936960114434ad65afe2739db955cb0662"
   }
 }

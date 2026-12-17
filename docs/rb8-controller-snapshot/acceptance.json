@@ -1,8 +1,8 @@
 {
   "passed": true,
-  "manifest_sha256": "2fd91ecfc93ebef5924446762356e4f4b99ecd5adaebe0b02d61de5e8d2646c4",
+  "manifest_sha256": "6dc7c0ff9cb7c73484674c1c2c4222536635ef40cb79923d464040a433025137",
   "checks": [
-    "controller Python 10 tests (73-key live allowlist: 8 active channels on fiberstate-reverix native PG17 newapi; adds #73 [HL]-GPT-0.13 and #101 [HL]-GPT-0.16 default/gpt-6.3-astra after 00:00 enablement; disabled #26 [KRL]-GPT-0.15 stays out; validate allows [HL]-GPT-0.13 and [HL]-GPT-0.16 default gpt-6.1-terra enabled=False)",
+    "controller Python 10 tests (74-key live allowlist: 8 active channels on fiberstate-reverix native PG17 newapi; adds #2 [SWBS]-GPT-0.16 default/gpt-6.1-terra after 01:21 restore; #2/#23/#73/#101 gpt-6.3-astra included; disabled #26 [KRL]-GPT-0.15 stays out; validate allows [HL]-GPT-0.13 and [HL]-GPT-0.16 default gpt-6.1-terra enabled=False)",
     "isolated PostgreSQL17 weight_sql builder 0/50 apply+rollback, drift rejection, ability insertion rejection, production_access false",
     "verify_install hashes and main_sha pin 88e0646",
     "no mid-cycle production --apply; host fiberstate-reverix sudo -n -u postgres psql -d newapi; disabled #26/#104 untouched until re-enabled",
@@ -27,9 +27,26 @@
     "production_access": false,
     "root": "/tmp/weight-only-test-upg4s4jp"
   },
-  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261218-0005+0800-live73-fiberstate-add73-101-astra-ability-keys.json",
-  "allowlist_sha256": "99b94f6666f32ba439fc4c8b9aeed4de39db5f686fbc9fcdf111f1d0e4d82a85",
-  "previous_allowlist_sha256": "8dad8e790fc0f0ca9f8edd452892531aced19ab092fcac4194e6d4c07bc35043",
-  "amendment": "2026-12-18 00:05 Asia/Shanghai: after Leader notice that 00:00 gpt-6.3-astra enablement completed on fiberstate-reverix newapi, and Groove statement that all GPT channels enter the weight machine, add #73 [HL]-GPT-0.13 and #101 [HL]-GPT-0.16 default/gpt-6.3-astra (both enabled=True, priority=10) to active allowlist/STATE: 8 active channels / 73 abilities. QUERY no longer excludes these two keys. Disabled #26/#104 (status=2) stay out and untouched until re-enabled. No mid-cycle --apply.",
-  "main_sha_pin": "88e0646ff79d8b99e27164c6ae6267aa505a234b"
+  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261218-0122+0800-live74-fiberstate-add2-terra-ability-keys.json",
+  "allowlist_sha256": "791854c6a19e4ecaa50203f67eff06936960114434ad65afe2739db955cb0662",
+  "previous_allowlist_sha256": "99b94f6666f32ba439fc4c8b9aeed4de39db5f686fbc9fcdf111f1d0e4d82a85",
+  "amendment": "2026-12-18 01:22 Asia/Shanghai: per Groove restore request in 🫀主站总领 and Leader 01:21 coordination, add #2 [SWBS]-GPT-0.16 default/gpt-6.1-terra (enabled=True, priority=10, weight=48) to active allowlist/STATE (8 active channels / 74 abilities on fiberstate-reverix); disabled #26/#104 stay untouched. No mid-cycle --apply.",
+  "main_sha_pin": "88e0646ff79d8b99e27164c6ae6267aa505a234b",
+  "pg_test": {
+    "passed": true,
+    "tests": [
+      "real PostgreSQL17 unified runner builder 0 and 50 apply+rollback",
+      "exact unequal ability rollback",
+      "outside scope unchanged",
+      "concurrent drift rejected",
+      "ability insertion rejected",
+      "rollback external drift rejected",
+      "disabled/extra/missing/out-of-range rejected",
+      "allowlist 74 fiberstate drop #102 and disabled #26, include #2/#23/#73/#101 gpt-6.3-astra and #2 SWBS gpt-6.1-terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
+      "HL terra disabled exception validate and weight-only SQL",
+      "other disabled ability rejected"
+    ],
+    "production_access": false,
+    "root": "/tmp/weight-only-test-v61ee_sc"
+  }
 }

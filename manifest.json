@@ -1,0 +1,20 @@
+{
+  "main_sha": "88e0646ff79d8b99e27164c6ae6267aa505a234b",
+  "local_branch": "rb8/main-v2-20261125",
+  "source_repo": "https://github.com/GrooveSino/channel-autoweight",
+  "sha256": {
+    "/workspace/ops/rb8-v2-20261125/rb8.py": "875d502cf9c97db03e2c492885a5d01f7dafeea9a00eeb7435d1796d7d1024ae",
+    "/workspace/ops/rb8-v2-20261125/policy.json": "e22dcfdc9492c06c89a604a84de81dbcb334054f4788407dd6a06c2ffbf90096",
+    "/workspace/ops/rb8-v2-20261125/weight_sql.py": "5a390ceb36695b192fafc5473bad1ecba1b98e0ce7e5c8bd22caf33c99e87375",
+    "/workspace/ops/rb8-v2-20261125/awfirstpass": "516e9794c4535882953eceb7526704e438855bb4d0ab7e6d30341dfe4fda3957",
+    "/workspace/ops/rb8-v2-20261125/test_rb8.py": "f8acc42285b00d8908f6410ee14f3d7fc9f121c96e92dbbdf095f16b3c080887",
+    "/workspace/ops/rb8-v2-20261125/test_weight_sql.py": "58455928c84635e413aa878097f82e614a8c1211bfb06cb832ac19b0f9a17972",
+    "/workspace/rb8-main-v2-20261125/firstpass/policy.go": "2ab5c6bedc646bc6f3d8cc1980d2e5e1cec1be28a77f016a9db68ecda31279b2",
+    "/workspace/rb8-main-v2-20261125/firstpass/strength.go": "5e66d456f0a9c6efc71e143584655803f3553b7da6bd2a610cb5b430ad6d85d7",
+    "/workspace/rb8-main-v2-20261125/firstpass/production_scale_test.go": "f3f6876f248687d502417910e4d3e2f2442f597835b9bdccad861d2b8360f01d",
+    "/workspace/rb8-main-v2-20261125/cmd/awfirstpass/main.go": "666c4ac1c962dc413e4d54343ed2ffd71fcce109a0a67b2b984a3bad0ab2dc7f",
+    "/workspace/reports/ops/channel-autoweight-go/config.json": "d77ee51d2a69ccaec54da8404b11894491c25654e1a6040e3a62fdd56b0afe7a",
+    "/workspace/reports/ops/channel-autoweight-claude/config.json": "cf15d93b4d129d1f8e9a2c462927b6ea09c3e06d73c590b85892267cba43b512",
+    "/workspace/ops/channel-weight-only/authorization/20261218-0250+0800-live74-fiberstate-drop104-sj-ability-keys.json": "d21fc8a96f0b1d820e4f86aafa9c0f05ca3de3f6aad82fac49df527a14f6dc44"
+  }
+}

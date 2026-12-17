@@ -4,11 +4,11 @@ import argparse, copy, json, os
 from pathlib import Path
 EXPECTED_SYSTEM_IDENTIFIER='7686470019708468061'
 IDS=[2,23,67,68,72,73,101,106]
-BASE=Path('/workspace/ops/channel-weight-only/authorization/20261217-2252+0800-live71-fiberstate-drop26-disabled-ability-keys.json')
+BASE=Path('/workspace/ops/channel-weight-only/authorization/20261218-0005+0800-live73-fiberstate-add73-101-astra-ability-keys.json')
 QUERY="""SELECT jsonb_build_object(
 'database_identity',jsonb_build_object('database',current_database(),'system_identifier',(SELECT system_identifier::text FROM pg_control_system())),
 'channels',(SELECT jsonb_agg(to_jsonb(c) ORDER BY id) FROM (SELECT id,name,status,weight,priority,"group",models FROM channels WHERE id IN (2,23,67,68,72,73,101,106)) c),
-'abilities',(SELECT jsonb_agg(to_jsonb(a) ORDER BY channel_id,"group",model) FROM (SELECT "group",model,channel_id,enabled,weight,priority FROM abilities WHERE channel_id IN (2,23,67,68,72,73,101,106) AND NOT (channel_id IN (73,101) AND "group"='default' AND model='gpt-6.3-astra')) a))"""
+'abilities',(SELECT jsonb_agg(to_jsonb(a) ORDER BY channel_id,"group",model) FROM (SELECT "group",model,channel_id,enabled,weight,priority FROM abilities WHERE channel_id IN (2,23,67,68,72,73,101,106)) a))"""
 def quote(s): return "'"+s.replace("'","''")+"'"
 def canon(d):
  d=copy.deepcopy(d)

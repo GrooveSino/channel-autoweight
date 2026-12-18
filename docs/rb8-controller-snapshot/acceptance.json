@@ -1,11 +1,11 @@
 {
   "passed": true,
-  "manifest_sha256": "69ca9fbdcdf2e0d41e356271436c13bad06e1947372720bb6bf1a027156cc8a1",
+  "manifest_sha256": "88e9f50646bf967c601b3a61b7c9bd567da108c86f79b4c25343221421744e0f",
   "checks": [
-    "controller Python 11 tests (82-key live allowlist: 9 active channels on fiberstate-reverix native PG17 newapi; includes re-enabled #26 [KRL]-GPT-0.15 with 8 enabled abilities; #2 SWBS gpt-6.1-terra and #2/#23/#26/#73/#101 gpt-6.3-astra included; validate allows [HL]-GPT-0.13 and [HL]-GPT-0.16 default gpt-6.1-terra enabled=False)",
+    "controller Python 11 tests (74-key live allowlist: 8 active channels on fiberstate-reverix native PG17 newapi; removes draining #101 [HL]-GPT-0.16 at weight=0; keeps #26 [KRL]-GPT-0.15 with 8 enabled abilities; #2 SWBS gpt-6.1-terra and #2/#23/#26/#73 gpt-6.3-astra included; validate allows [HL]-GPT-0.13 default gpt-6.1-terra enabled=False)",
     "isolated PostgreSQL17 weight_sql builder 0/50 apply+rollback, drift rejection, ability insertion rejection, production_access false",
     "verify_install hashes and main_sha pin 88e0646",
-    "no mid-cycle production --apply; host fiberstate-reverix sudo -n -u postgres psql -d newapi; #26 [KRL]-GPT-0.15 included (status=1, 8 keys)",
+    "no mid-cycle production --apply; host fiberstate-reverix sudo -n -u postgres psql -d newapi; draining #101 [HL]-GPT-0.16 (weight=0) removed from auto-weight scope",
     "policy components e2e_tps 0.50, ttft 0.25, matched_e2e 0.25",
     "report rate column also shows gpt-6.2-sol TPS for the same monitoring window"
   ],
@@ -20,18 +20,18 @@
       "ability insertion rejected",
       "rollback external drift rejected",
       "disabled/extra/missing/out-of-range rejected",
-      "allowlist 82 fiberstate includes re-enabled #26 [KRL]-GPT-0.15 (8 keys), drops deleted #104 [SJ]-GPT-0.15 and #102, include #2/#23/#73/#101 gpt-6.3-astra and #2 SWBS gpt-6.1-terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
+      "allowlist 74 fiberstate removes draining #101 [HL]-GPT-0.16 (weight=0), keeps #26 [KRL]-GPT-0.15 (8 keys)",
       "HL terra disabled exception validate and weight-only SQL",
       "other disabled ability rejected",
       "en_US.UTF-8 collation: abilities ordered by COLLATE \"C\" like canon(), gpt-6-astra/gpt-6.1-sol mixed, apply+rollback+drift rejection"
     ],
     "production_access": false,
-    "root": "/tmp/weight-only-test-wrh9bvh4"
+    "root": "/tmp/weight-only-test-9_1__8yl"
   },
-  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261218-1252+0800-live82-fiberstate-add26-krl-ability-keys.json",
-  "allowlist_sha256": "fce4038b271cd31f87a6eab845b4a14f8f34aff91bcb995a79b2e9fa01ab93ea",
-  "previous_allowlist_sha256": "d21fc8a96f0b1d820e4f86aafa9c0f05ca3de3f6aad82fac49df527a14f6dc44",
-  "amendment": "2026-12-18 12:52 Asia/Shanghai: Groove re-enabled #26 [KRL]-GPT-0.15 in 🫀主站总领 and asked to add it back to the auto-weight controller. Scope updated to 9 active channels / 82 abilities; no mid-cycle --apply.",
+  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261218-1724+0800-live74-fiberstate-drop101-hl016-ability-keys.json",
+  "allowlist_sha256": "2e8bf9e222d0c51b6ad9683e6b32fb7e008191872b9e339d6e8ae55f0cc51687",
+  "previous_allowlist_sha256": "fce4038b271cd31f87a6eab845b4a14f8f34aff91bcb995a79b2e9fa01ab93ea",
+  "amendment": "2026-12-18 17:23 Asia/Shanghai: Groove asked in 🫀主站总领 to lower #101 [HL]-GPT-0.16 weight to 0, check every 3h for remaining traffic/stickiness, and delete once unused. Verified #101 already at weight=0; removed #101 from auto-weight scope (9->8 channels / 82->74 keys) so scheduled rounds will not raise it back.",
   "main_sha_pin": "88e0646ff79d8b99e27164c6ae6267aa505a234b",
   "pg_test": {
     "passed": true,
@@ -43,13 +43,13 @@
       "ability insertion rejected",
       "rollback external drift rejected",
       "disabled/extra/missing/out-of-range rejected",
-      "allowlist 82 fiberstate includes re-enabled #26 [KRL]-GPT-0.15 (8 keys), drops deleted #104 [SJ]-GPT-0.15 and #102, include #2/#23/#73/#101 gpt-6.3-astra and #2 SWBS gpt-6.1-terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
+      "allowlist 74 fiberstate removes draining #101 [HL]-GPT-0.16 (weight=0), keeps #26 [KRL]-GPT-0.15 (8 keys)",
       "HL terra disabled exception validate and weight-only SQL",
       "other disabled ability rejected",
       "en_US.UTF-8 collation: abilities ordered by COLLATE \"C\" like canon(), gpt-6-astra/gpt-6.1-sol mixed, apply+rollback+drift rejection"
     ],
     "production_access": false,
-    "root": "/tmp/weight-only-test-wrh9bvh4"
+    "root": "/tmp/weight-only-test-9_1__8yl"
   },
   "collate_c_fix": {
     "at": "2026-12-18 Asia/Shanghai",
@@ -61,7 +61,7 @@
     "regression": "test_weight_sql.py adds isolated en_US.UTF-8 PG17 cluster (test-locales/en_US.UTF-8) mixing gpt-6-astra/gpt-6.1-sol; fails on pre-fix weight_sql.py",
     "pre_fix_backup": "/workspace/ops/rb8-v2-20261125/pre-collate-c-20261218-0208"
   },
-  "accepted_at": "2026-12-18T12:53:39.857940+08:00",
+  "accepted_at": "2026-12-18T17:24:44.907778+08:00",
   "daily_improvement_20261218": {
     "at": "2026-12-18T11:35:35.978698+08:00",
     "change": "Expand rb8.py export_sql() and classify() for sanitized [ReverixAI] type=5 channel/client errors (Model service temporarily unavailable, Model service access failed, Upstream request failed, etc.) and type=2 ct=0 stream_status.status='error' stream_error_class (Upstream HTTP/2 stream failed, Upstream response stream interrupted, Response interrupted, etc.), preserving privacy (enum only, no raw error text exported) and client_gone/client 4xx boundaries.",
@@ -74,5 +74,11 @@
     "change": "Add re-enabled #26 [KRL]-GPT-0.15 (status=1, weight=37, priority=10, 8 enabled abilities) to allowlist (74->82 keys, 8->9 active channels), policy.json, weight_sql.py, rb8.py, tests, and STATE.json.",
     "pre_backup": "/workspace/ops/rb8-v2-20261125/pre-add26-krl-20261218-1252",
     "previous_manifest_sha256": "15a1b49264e57db1cdbdeb4aed3157b46ad245074305ad25f96be1887d34cf80"
+  },
+  "drop101_hl016_20261218": {
+    "at": "2026-12-18T17:24:44.907778+08:00",
+    "change": "Remove #101 [HL]-GPT-0.16 (weight=0, draining for deletion) from allowlist (82->74 keys, 9->8 active channels), policy.json, weight_sql.py, rb8.py, tests, and STATE.json.",
+    "pre_backup": "/workspace/ops/rb8-v2-20261125/pre-drop101-hl016-20261218-1724",
+    "previous_manifest_sha256": "69ca9fbdcdf2e0d41e356271436c13bad06e1947372720bb6bf1a027156cc8a1"
   }
 }

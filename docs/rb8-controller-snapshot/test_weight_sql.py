@@ -26,14 +26,14 @@ try:
  query("INSERT INTO channels VALUES(999,'untouched',2,13,99,'other','other'); UPDATE abilities SET weight=11 WHERE channel_id=2 AND model='codex-auto-review';")
  snap=lambda: w.canon(json.loads(query('BEGIN READ ONLY; '+w.QUERY+';ROLLBACK;')))
  s=snap();rs=[]
- for kind,ids in [('gpt',[2,23,26,73]),('cc',[67,68,72,106])]:
+ for kind,ids in [('gpt',[2,23,26,73,108]),('cc',[67,68,72,106])]:
   old={str(c['id']):c['weight'] for c in s['channels'] if c['id'] in ids};r={'dry_run':True,'applied':False,'old':old,'system_target':dict(old)}
-  if kind=='gpt': r['system_target']['2']=50
+  if kind=='gpt': tgt2=49 if old['2']==50 else 50; r['system_target']['2']=tgt2
   rs.append(r)
  info=w.build(s,rs,root/'bundle');assert info['channel_changes']==1
  apply=(root/'bundle/apply.sql').read_text();restore=(root/'bundle/rollback.sql').read_text()
- query(apply); after=snap();assert next(c for c in after['channels'] if c['id']==2)['weight']==50
- assert all(a['weight']==50 for a in after['abilities'] if a['channel_id']==2)
+ query(apply); after=snap();assert next(c for c in after['channels'] if c['id']==2)['weight']==tgt2
+ assert all(a['weight']==tgt2 for a in after['abilities'] if a['channel_id']==2)
  assert query('SELECT weight FROM channels WHERE id=999')=='13'
  query(restore);assert snap()==s
  # Exercise the actual unified runner builder against real Postgres as well.
@@ -78,19 +78,20 @@ try:
  assert not any(a['channel_id']==23 and a['group']=='default' and a['model']=='codex-auto-review' for a in b['abilities'])
  assert not any(a['channel_id']==32 for a in b['abilities'])
  assert not any(c['id']==32 for c in b['channels'])
- assert any(a['channel_id']==2 and a['group']=='default' and a['model']=='gpt-6.3-astra' and a['enabled'] is True and a['priority']==10 for a in b['abilities'])
+ assert not any(a['channel_id']==2 and a['group']=='default' and a['model']=='gpt-6.3-astra' for a in b['abilities'])
+ assert sum(1 for a in b['abilities'] if a['channel_id']==2)==7
  assert any(a['channel_id']==23 and a['group']=='default' and a['model']=='gpt-6.3-astra' and a['enabled'] is True and a['priority']==10 for a in b['abilities'])
  assert any(a['channel_id']==73 and a['group']=='default' and a['model']=='gpt-6.3-astra' and a['enabled'] is True and a['priority']==10 for a in b['abilities'])
  assert not any(c['id']==101 for c in b['channels']) and not any(a['channel_id']==101 for a in b['abilities'])
  assert sum(1 for a in b['abilities'] if a['channel_id']==26 and a['enabled'] is True and a['priority']==10)==8
  assert any(c['id']==106 and c['name']=='[MDKJ]-CC-0.9' for c in b['channels'])
  assert any(c['id']==26 and c['name']=='[KRL]-GPT-0.15' and c['status']==1 for c in b['channels'])
- assert len(b['channels'])==8
+ assert len(b['channels'])==9
  assert sum(1 for a in b['abilities'] if a['channel_id']==106)==13
  assert not any(c['id']==102 for c in b['channels'])
  assert not any(a['channel_id']==102 for a in b['abilities'])
- assert not any(c['id']==108 for c in b['channels'])
- assert not any(a['channel_id']==108 for a in b['abilities'])
+ assert any(c['id']==108 and c['name']=='[BL]-GPT-0.1-6.3A' and c['status']==1 for c in b['channels'])
+ assert sum(1 for a in b['abilities'] if a['channel_id']==108 and a['group']=='default' and a['model']=='gpt-6.3-astra' and a['enabled'] is True and a['priority']==10)==1
  for model in ('claude-fable-5','claude-fable-5-1','claude-fable-5-2','claude-haiku-4-5','claude-haiku-5-5','claude-opus-4-6','claude-opus-4-7','claude-opus-4-8','claude-opus-5','claude-opus-5-5','claude-sonnet-4-6','claude-sonnet-5','claude-sonnet-5-5'):
   assert any(a['channel_id']==106 and a['group']=='default' and a['model']==model and a['enabled'] is True and a['priority']==7 for a in b['abilities'])
  ok=copy.deepcopy(s)
@@ -154,9 +155,9 @@ try:
   keys2=[(a['channel_id'],a['group'],a['model']) for a in raw2['abilities']]
   assert keys2==sorted(keys2)
   s2=w.canon(raw2);rs2=[]
-  for kind,ids in [('gpt',[2,23,26,73]),('cc',[67,68,72,106])]:
+  for kind,ids in [('gpt',[2,23,26,73,108]),('cc',[67,68,72,106])]:
    old={str(c['id']):c['weight'] for c in s2['channels'] if c['id'] in ids};r={'dry_run':True,'applied':False,'old':old,'system_target':dict(old)}
-   if kind=='gpt': r['system_target']['2']=50 if old['2']!='50' else 49
+   if kind=='gpt': tgt2=49 if old['2']==50 else 50; r['system_target']['2']=tgt2 if old['2']!='50' else 49
    rs2.append(r)
   exp2,ap2,rb2=rb8.build_tx(s2,{**{c['id']:c['weight'] for c in s2['channels']},2:int(rs2[0]['system_target']['2'])})
   query2(ap2);got2=w.canon(json.loads(query2('BEGIN READ ONLY; '+w.QUERY+';ROLLBACK;')))

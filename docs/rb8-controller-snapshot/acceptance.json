@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "manifest_sha256": "88e9f50646bf967c601b3a61b7c9bd567da108c86f79b4c25343221421744e0f",
+  "manifest_sha256": "90c1cdccacd97bb3226706049ae766545b5272c08eb14e303d924359ad482004",
   "checks": [
     "controller Python 11 tests (74-key live allowlist: 8 active channels on fiberstate-reverix native PG17 newapi; removes draining #101 [HL]-GPT-0.16 at weight=0; keeps #26 [KRL]-GPT-0.15 with 8 enabled abilities; #2 SWBS gpt-6.1-terra and #2/#23/#26/#73 gpt-6.3-astra included; validate allows [HL]-GPT-0.13 default gpt-6.1-terra enabled=False)",
     "isolated PostgreSQL17 weight_sql builder 0/50 apply+rollback, drift rejection, ability insertion rejection, production_access false",
@@ -29,7 +29,7 @@
     "root": "/tmp/weight-only-test-9_1__8yl"
   },
   "allowlist": "/workspace/ops/channel-weight-only/authorization/20261218-1724+0800-live74-fiberstate-drop101-hl016-ability-keys.json",
-  "allowlist_sha256": "2e8bf9e222d0c51b6ad9683e6b32fb7e008191872b9e339d6e8ae55f0cc51687",
+  "allowlist_sha256": "dbdac6febd4dec95f97d291751c4b58cd223f9f9f6bd598b10e16b21629ce33a",
   "previous_allowlist_sha256": "fce4038b271cd31f87a6eab845b4a14f8f34aff91bcb995a79b2e9fa01ab93ea",
   "amendment": "2026-12-18 17:23 Asia/Shanghai: Groove asked in 🫀主站总领 to lower #101 [HL]-GPT-0.16 weight to 0, check every 3h for remaining traffic/stickiness, and delete once unused. Verified #101 already at weight=0; removed #101 from auto-weight scope (9->8 channels / 82->74 keys) so scheduled rounds will not raise it back.",
   "main_sha_pin": "88e0646ff79d8b99e27164c6ae6267aa505a234b",
@@ -61,7 +61,7 @@
     "regression": "test_weight_sql.py adds isolated en_US.UTF-8 PG17 cluster (test-locales/en_US.UTF-8) mixing gpt-6-astra/gpt-6.1-sol; fails on pre-fix weight_sql.py",
     "pre_fix_backup": "/workspace/ops/rb8-v2-20261125/pre-collate-c-20261218-0208"
   },
-  "accepted_at": "2026-12-18T17:24:44.907778+08:00",
+  "accepted_at": "2026-12-19T05:47:26.226981+08:00",
   "daily_improvement_20261218": {
     "at": "2026-12-18T11:35:35.978698+08:00",
     "change": "Expand rb8.py export_sql() and classify() for sanitized [ReverixAI] type=5 channel/client errors (Model service temporarily unavailable, Model service access failed, Upstream request failed, etc.) and type=2 ct=0 stream_status.status='error' stream_error_class (Upstream HTTP/2 stream failed, Upstream response stream interrupted, Response interrupted, etc.), preserving privacy (enum only, no raw error text exported) and client_gone/client 4xx boundaries.",
@@ -80,5 +80,9 @@
     "change": "Remove #101 [HL]-GPT-0.16 (weight=0, draining for deletion) from allowlist (82->74 keys, 9->8 active channels), policy.json, weight_sql.py, rb8.py, tests, and STATE.json.",
     "pre_backup": "/workspace/ops/rb8-v2-20261125/pre-drop101-hl016-20261218-1724",
     "previous_manifest_sha256": "69ca9fbdcdf2e0d41e356271436c13bad06e1947372720bb6bf1a027156cc8a1"
-  }
+  },
+  "allowlist_path": "/workspace/ops/channel-weight-only/authorization/20261219-0546+0800-live74-fiberstate-add108-bl63a-drop2-63a-ability-keys.json",
+  "channels_count": 9,
+  "abilities_count": 74,
+  "note": "Added #108 [BL]-GPT-0.1-6.3A (1 key, weight=45) per Groove 2026-12-19 05:45 CST instruction and synced #2 [SWBS]-GPT-0.16 removal of gpt-6.3-astra (7 keys); test_rb8 11/11, real PG17 test_weight_sql 11/11, live --preflight verified (0 writes)."
 }

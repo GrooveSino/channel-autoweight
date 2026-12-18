@@ -177,4 +177,59 @@ class RB8Tests(unittest.TestCase):
   extra=copy.deepcopy(ok);extra['abilities'].append(dict(ok['abilities'][0],model='unexpected-extra-model'))
   with self.assertRaises(ValueError) as ctx:rb8.build_tx(extra,target)
   self.assertIn('allowlist',str(ctx.exception).lower())
+
+ def test_sanitized_fault_and_stream_error_classification(self):
+  sql=rb8.export_sql()
+  for needle in [
+   'Model service temporarily unavailable',
+   'Model service access failed',
+   'Upstream request failed',
+   'Unknown parameter:%',
+   'Unsupported parameter:%',
+   'stream_error_class',
+   'upstream http/2 stream failed',
+   'upstream response stream',
+   'response interrupted',
+  ]:
+   self.assertIn(needle,sql)
+  # Privacy invariant: never export raw content or raw end_error.
+  self.assertNotIn(",content,",sql)
+  self.assertNotIn("end_error' end_error",sql)
+
+  # classify(): stream_error_class='channel' -> channel_fault even with pt=0 & handler_stop/eof.
+  r_hstop={'id':1,'created_at':1000,'type':2,'channel_id':23,'model_name':'gpt-6.3-astra','use_time':51,'is_stream':True,'ct':0,'pt':0,'rid':'r1','has_rid':True,'tok':'t1','error_class':None,'end_reason':'handler_stop','stream_error_class':'channel','frt_v2':True,'timing_measured':True,'chunks':0,'toolish':False}
+  self.assertEqual(rb8.classify(r_hstop,1),'channel_fault')
+  # stream_error_class='client' -> client (never channel_fault).
+  r_scli=dict(r_hstop,rid='r2',stream_error_class='client')
+  self.assertEqual(rb8.classify(r_scli,1),'client')
+  # client_gone still wins as client even if stream_error_class were set.
+  r_cg=dict(r_hstop,rid='r3',end_reason='client_gone',stream_error_class='channel')
+  self.assertEqual(rb8.classify(r_cg,1),'client')
+  # stream_error_class='unknown' stays unknown (no false cap30).
+  r_sunk=dict(r_hstop,rid='r4',stream_error_class='unknown')
+  self.assertEqual(rb8.classify(r_sunk,1),'unknown')
+
+  # End-to-end: 2 recent stream_error_class='channel' rows trigger cap30; client rows do not.
+  rows=[]
+  for i in range(60):
+   r2=self.row(2,i+1,10);r2.update(ttft=2.0,tok=f'u{i%6}');rows.append(r2)
+   r23=self.row(23,1000+i+1,20);r23.update(ttft=4.0,tok=f'u{i%6}');rows.append(r23)
+  rows_cli=list(rows)
+  for i in range(4):
+   rc=self.row(2,500+i,12);rc.update(type=2,ct=0,pt=0,end_reason='handler_stop',stream_error_class='client',created_at=10000-i);rows_cli.append(rc)
+  d_cli=rb8.dedup(rows_cli);ms_cli=rb8.metrics(d_cli,10001,self.p['ids'])
+  current={cid:45 for cid in self.p['ids']}
+  t_cli,r_cli=rb8.independent(ms_cli,d_cli,current,self.p,10001)
+  self.assertEqual(ms_cli[2]['recent_faults'],0)
+  self.assertGreater(t_cli[2],30)
+
+  rows_ch=list(rows)
+  for i in range(2):
+   rf=self.row(2,600+i,51);rf.update(type=2,ct=0,pt=0,end_reason='handler_stop',stream_error_class='channel',created_at=10000-i);rows_ch.append(rf)
+  d_ch=rb8.dedup(rows_ch);ms_ch=rb8.metrics(d_ch,10001,self.p['ids'])
+  t_ch,r_ch=rb8.independent(ms_ch,d_ch,current,self.p,10001)
+  self.assertEqual(ms_ch[2]['recent_faults'],2)
+  self.assertEqual(t_ch[2],30)
+  self.assertTrue(any('channel-fault protection cap30' in x for x in r_ch[2]['reasons']))
+
 if __name__=='__main__':unittest.main()

@@ -648,3 +648,11 @@ cycle及四个ordinal / 每项案例是否仍适用 / 新增或修订证据 / �
 - 按本次用户要求同步现有工作分支：归档第49–58/59–68轮已有脱敏观察，并补充[权重有效性诊断与直接评分映射候选](weight-effectiveness-20261123.md)。不新增CASE、不修改算法行为、配置或生产入口，不合main、不部署。
 - 评分→目标权重是待验证候选；固定步长是可独立评估的执行保护，不等于评分模型。未上线新规则。历史观察中的“未提交git/不跑回归”描述当时整理动作，本次集中同步及测试另记于此。
 - 本次验证：定向Go回归和Python工具测试通过；全包测试仍有基准fixture缺失，未补入真实配置。
+
+## 每日算法复盘与故障分类盲区修复（2026-12-18）
+
+- 依据过去 24h 运行记录与 \`newapi\` 只读日志证据（详看 [daily-review-20261218.md](daily-review-20261218.md)），修复两项真实故障分类盲区：
+  1. \`rb8.py\` \`export_sql()\` 补齐 \`[ReverixAI]\` 脱敏 \`type=5\` 上游故障（\`Model service temporarily unavailable\` / \`Model service access failed\` / \`Upstream request failed\` 等）与明确客户端 4xx 边界；近 24h 在役 8 渠道 \`type=5\` 上游故障识别由 8 条提升至 73 条，客户端错误分离 36 条。
+  2. \`rb8.py\` 新增枚举字段 \`stream_error_class\`（仅导出 \`channel/client/unknown\`，不导出原始错误文本）并接入 \`classify()\`，补齐 \`type=2, ct=0, stream_status.status='error'\`（\`handler_stop/eof/done\`）112 条真实上游流式中断识别，同时保留 \`client_gone\` 与客户端流式报错不误判。
+- 7 轮今日窗口回放验证 0 次误触发 \`cap30\`。\`test_rb8.py\` 11/11 OK，隔离本地 PG17 \`test_weight_sql.py\`（\`production_access=false\`）11/11 PASSED，\`rb8.verify_install()\` 与只读 \`rb8.py --preflight\` 通过。
+- 新 \`manifest.json\` SHA256：\`15a1b49264e57db1cdbdeb4aed3157b46ad245074305ad25f96be1887d34cf80\`（未执行 \`--apply\`，只推隔离分支 \`rb8/main-v2-20261125\`）。

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evidence-only 9/77 weight controller. The second algorithm may honestly abstain.
+"""Evidence-only 8/74 weight controller. The second algorithm may honestly abstain.
 No probing, application config edits, priority/status writes, or scheduling API.
 """
 import argparse,copy,datetime as dt,fcntl,hashlib,json,math,os,statistics,subprocess,sys,tempfile
@@ -37,8 +37,8 @@ WITH raw AS (
  md5(coalesce(nullif(btrim(request_id),''),'missing:'||id::text)) rid,coalesce(btrim(request_id),'')<>'' has_rid,
  md5(token_id::text) tok,
  CASE WHEN other ~ '^\\s*\\{' THEN other::jsonb ELSE '{}'::jsonb END oj,
- CASE WHEN type=5 AND (content ILIKE '%currently busy%' OR content ILIKE '%server is busy%' OR content ILIKE '%overloaded%' OR content ILIKE '%timed out%' OR content ILIKE '%Concurrency limit exceeded%' OR content ILIKE '%Model service temporarily limited%' OR content ~ 'status_code=(408|429|5[0-9][0-9])') THEN 'channel'
- WHEN type=5 AND (content ILIKE '%client_gone%' OR content ILIKE '%Client connection closed%' OR content ILIKE '%cancel%' OR content ~ 'status_code=4[0-9][0-9]') THEN 'client'
+ CASE WHEN type=5 AND (content ILIKE '%currently busy%' OR content ILIKE '%server is busy%' OR content ILIKE '%service is busy%' OR content ILIKE '%overloaded%' OR content ILIKE '%timed out%' OR content ILIKE '%Concurrency limit exceeded%' OR content ILIKE '%Too many pending requests%' OR content ILIKE '%rate limit exceeded%' OR content ILIKE '%Model service temporarily limited%' OR content ILIKE '%Model service temporarily unavailable%' OR content ILIKE '%temporarily unavailable%' OR content ILIKE '%Model service access failed%' OR content ILIKE '%Upstream request failed%' OR content ILIKE '%Upstream access forbidden%' OR content ILIKE '%Upstream authentication failed%' OR content ~ 'status_code=(408|429|5[0-9][0-9])') THEN 'channel'
+ WHEN type=5 AND (content ILIKE '%client_gone%' OR content ILIKE '%Client connection closed%' OR content ILIKE '%cancel%' OR content ILIKE '%Unknown parameter:%' OR content ILIKE '%Unsupported parameter:%' OR content ILIKE '%Missing required parameter:%' OR content ILIKE '%Invalid value:%' OR content ILIKE '%Input must be a list%' OR content ILIKE '%Invalid request parameters%' OR content ILIKE '%Tool result is missing call_id%' OR content ILIKE '%Adaptive thinking required%' OR content ILIKE '%exceeds the context window%' OR content ILIKE '%Invalid input image file%' OR content ILIKE '%客户端发来的请求格式有误%' OR content ILIKE '%rejected by the safety system%' OR content ILIKE '%危险指令片段%' OR content ~ 'status_code=4[0-9][0-9]') THEN 'client'
  WHEN type=5 THEN 'unknown' ELSE NULL END error_class
  FROM logs WHERE channel_id IN (2,23,67,68,72,73,101,106) AND type IN (2,5)
  AND created_at>=extract(epoch FROM now())::bigint-7200 AND created_at<extract(epoch FROM now())::bigint
@@ -47,6 +47,11 @@ WITH raw AS (
  SELECT id,created_at,type,channel_id,model_name,use_time,is_stream,ct,pt,rid,has_rid,tok,error_class,
  CASE WHEN (oj->>'frt_version')='2' AND (oj->>'frt') ~ '^[0-9]+(\\.[0-9]+)?$' THEN (oj->>'frt')::float/1000.0 END ttft,
  oj->'stream_status'->>'end_reason' end_reason,
+ CASE WHEN type=2 AND ct=0 AND (oj->'stream_status'->>'status')='error' AND coalesce(oj->'stream_status'->>'end_reason','') NOT IN ('client_gone','client_cancel','cancelled','canceled') THEN
+  CASE WHEN coalesce(oj->'stream_status'->>'end_error','') ~* '(currently busy|server is busy|service is busy|overloaded|timed out|concurrency limit exceeded|too many pending requests|rate limit exceeded|temporarily limited|temporarily unavailable|access failed|upstream request failed|upstream http/2 stream failed|upstream response stream|upstream stream interrupted|response interrupted|upstream authentication failed|upstream access forbidden)' THEN 'channel'
+  WHEN coalesce(oj->'stream_status'->>'end_error','') ~* '(client_gone|client connection closed|cancel|exceeds the context window|requires call_id|unknown parameter:|unsupported parameter:|invalid value:|invalid request parameters)' THEN 'client'
+  ELSE 'unknown' END
+ ELSE NULL END stream_error_class,
  (oj->>'content_timing_measured') IN ('true','t') timing_measured,
  (oj->>'frt_version')='2' frt_v2,
  CASE WHEN (oj->>'content_chunks') ~ '^[0-9]+$' THEN (oj->>'content_chunks')::int END chunks,
@@ -74,6 +79,7 @@ def classify(r,attempts):
  if r['type']==5:return {'channel':'channel_fault','client':'client'}.get(r['error_class'],'unknown')
  if r['ct']>0:return 'success' if attempts==1 else 'retry_not_original'
  if r.get('end_reason') in ('client_gone','client_cancel','cancelled','canceled'):return 'client'
+ if r.get('stream_error_class') in ('channel','client'):return 'channel_fault' if r['stream_error_class']=='channel' else 'client'
  if r.get('toolish'):return 'unknown'
  if r.get('frt_v2') and r.get('timing_measured') and r.get('chunks')==0 and r['pt']>0 and r.get('end_reason') in ('eof','complete','stop',''):return 'explicit_empty'
  return 'unknown'

@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "manifest_sha256": "90c1cdccacd97bb3226706049ae766545b5272c08eb14e303d924359ad482004",
+  "manifest_sha256": "5e5e287938b7defab6d151766361257d937e4b0f8bb024daed64b76a9ea96d1e",
   "checks": [
     "controller Python 11 tests (74-key live allowlist: 8 active channels on fiberstate-reverix native PG17 newapi; removes draining #101 [HL]-GPT-0.16 at weight=0; keeps #26 [KRL]-GPT-0.15 with 8 enabled abilities; #2 SWBS gpt-6.1-terra and #2/#23/#26/#73 gpt-6.3-astra included; validate allows [HL]-GPT-0.13 default gpt-6.1-terra enabled=False)",
     "isolated PostgreSQL17 weight_sql builder 0/50 apply+rollback, drift rejection, ability insertion rejection, production_access false",
@@ -9,7 +9,7 @@
     "policy components e2e_tps 0.50, ttft 0.25, matched_e2e 0.25",
     "report rate column also shows gpt-6.2-sol TPS for the same monitoring window"
   ],
-  "python_tests": "test_rb8.py 11 ok",
+  "python_tests": "test_rb8.py 12 ok",
   "postgres_tests": {
     "passed": true,
     "tests": [
@@ -61,7 +61,7 @@
     "regression": "test_weight_sql.py adds isolated en_US.UTF-8 PG17 cluster (test-locales/en_US.UTF-8) mixing gpt-6-astra/gpt-6.1-sol; fails on pre-fix weight_sql.py",
     "pre_fix_backup": "/workspace/ops/rb8-v2-20261125/pre-collate-c-20261218-0208"
   },
-  "accepted_at": "2026-12-19T05:47:26.226981+08:00",
+  "accepted_at": "2026-12-19T06:13:14.282191+08:00",
   "daily_improvement_20261218": {
     "at": "2026-12-18T11:35:35.978698+08:00",
     "change": "Expand rb8.py export_sql() and classify() for sanitized [ReverixAI] type=5 channel/client errors (Model service temporarily unavailable, Model service access failed, Upstream request failed, etc.) and type=2 ct=0 stream_status.status='error' stream_error_class (Upstream HTTP/2 stream failed, Upstream response stream interrupted, Response interrupted, etc.), preserving privacy (enum only, no raw error text exported) and client_gone/client 4xx boundaries.",
@@ -84,5 +84,13 @@
   "allowlist_path": "/workspace/ops/channel-weight-only/authorization/20261219-0546+0800-live74-fiberstate-add108-bl63a-drop2-63a-ability-keys.json",
   "channels_count": 9,
   "abilities_count": 74,
-  "note": "Added #108 [BL]-GPT-0.1-6.3A (1 key, weight=45) per Groove 2026-12-19 05:45 CST instruction and synced #2 [SWBS]-GPT-0.16 removal of gpt-6.3-astra (7 keys); test_rb8 11/11, real PG17 test_weight_sql 11/11, live --preflight verified (0 writes)."
+  "note": "Added #108 [BL]-GPT-0.1-6.3A (1 key, weight=45) per Groove 2026-12-19 05:45 CST instruction and synced #2 [SWBS]-GPT-0.16 removal of gpt-6.3-astra (7 keys); test_rb8 11/11, real PG17 test_weight_sql 11/11, live --preflight verified (0 writes).",
+  "gpt_participation_20261219": {
+    "at": "2026-12-19T06:13:14.282191+08:00",
+    "authorized_by": "pt117u (Groove 1:1, 2026-12-19 06:10 CST)",
+    "change": "rb8.independent: for GPT profile, token diversity gate (tokens>=3 and top_share<=0.5) becomes observational only; small-sample (min_real_success=30, matched n>=20, >=2 components), +/-6 step, 0-50, fault cap30, rescue/retry block, soft caps unchanged; CC keeps the diversity gate; #101 stays out of scope.",
+    "root_cause_0559": "#26 top_share 0.726>0.5; #73 top_share 0.568>0.5; #108 tokens 2<3 and top_share 0.929>0.5 -> hold at rb8.py line 149",
+    "regression": "test_rb8 12/12, isolated PG17 11/11",
+    "pre_backup": "/workspace/ops/rb8-v2-20261125/pre-gpt-concentration-relax-20261219-0612"
+  }
 }

@@ -179,6 +179,37 @@ class RB8Tests(unittest.TestCase):
   with self.assertRaises(ValueError) as ctx:rb8.build_tx(extra,target)
   self.assertIn('allowlist',str(ctx.exception).lower())
 
+ def test_gpt_concentration_participates_cc_diversity_gate_kept(self):
+  # Groove 2026-12-19 06:10 CST pt117u: every enabled GPT channel with valid window traffic participates.
+  rows=[self.row(c,i,lat) for c,lat in [(2,8),(23,20),(26,16),(73,24),(108,14),(67,8),(68,16)] for i in range(80)]
+  for r in rows:
+   if r['channel_id'] in (26,73,67,68):r['tok']='dominant' if r['id']%10<8 else 'other'+str(r['id']%2)
+   if r['channel_id']==108:r['tok']='a' if r['id']%10<9 else 'b'
+  current={cid:40 for cid in self.p['ids']}
+  ms=rb8.metrics(rows,10001,self.p['ids'])
+  for cid in (26,73,108):self.assertGreater(ms[cid]['top_share'],0.5)
+  self.assertEqual(ms[108]['tokens'],2)
+  t,rv=rb8.independent(ms,rows,current,self.p,10001)
+  for cid in (26,73,108):
+   self.assertIsNotNone(rv[cid]['independent_normalized_reference'])
+   self.assertTrue(any('token concentration observed' in x for x in rv[cid]['reasons']))
+   self.assertLessEqual(abs(t[cid]-current[cid]),self.p['max_performance_step']);self.assertTrue(0<=t[cid]<=50)
+  self.assertLess(t[73],40)
+  # CC keeps the token-diversity gate.
+  for cid in (67,68):
+   self.assertIsNone(rv[cid]['independent_normalized_reference']);self.assertEqual(t[cid],40)
+  # GPT small-sample protection remains: fewer than min_real_success successes still holds.
+  small=[r for r in rows if not (r['channel_id']==108 and (r['id']-108*10000)>=10)]
+  ms_s=rb8.metrics(small,10001,self.p['ids']);self.assertLess(ms_s[108]['success_n'],self.p['min_real_success'])
+  t_s,rv_s=rb8.independent(ms_s,small,current,self.p,10001)
+  self.assertIsNone(rv_s[108]['independent_normalized_reference']);self.assertEqual(t_s[108],40)
+  # GPT fault cap30 still applies under concentration.
+  faults=[]
+  for i in range(3):
+   x=self.row(73,500+i,10);x.update(type=5,ct=0,error_class='channel',created_at=10001-10-i,**{'class':'channel_fault'});faults.append(x)
+  ms_f=rb8.metrics(rows+faults,10001,self.p['ids']);t_f,rv_f=rb8.independent(ms_f,rows+faults,current,self.p,10001)
+  self.assertEqual(t_f[73],30)
+  self.assertNotIn(101,self.p['ids'])
  def test_sanitized_fault_and_stream_error_classification(self):
   sql=rb8.export_sql()
   for needle in [

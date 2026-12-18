@@ -146,12 +146,20 @@ def independent(ms,rows,current,policy,cutoff):
   for cid in ids:
    m=ms[cid];components=mm[cid]['components'];reasons=[];old=current[cid]
    q=None;raw=None;final=old
-   if m['success_n']>=policy['min_real_success'] and m['tokens']>=3 and m['top_share']<=0.5 and len(components)>=2 and mm[cid]['n']>=20:
+   # GPT: Groove 2026-12-19 06:10 CST (pt117u) requires every enabled GPT channel with valid
+   # window traffic to participate. Token-diversity/concentration (tokens>=3, top_share<=0.5) is
+   # recorded as observation only for GPT and no longer holds it. CC keeps the diversity gate.
+   # Small-sample protection (min_real_success, matched n>=20, >=2 components), +/-step,
+   # 0-50 integer mapping, fault cap30, rescue/retry and operator soft caps all remain.
+   concentrated=not (m['tokens']>=3 and m['top_share'] is not None and m['top_share']<=0.5)
+   diversity_ok=(profile=='GPT') or not concentrated
+   if m['success_n']>=policy['min_real_success'] and diversity_ok and len(components)>=2 and mm[cid]['n']>=20:
     weights=policy['components'];q0=sum(weights[k]*v for k,v in components.items())/sum(weights[k] for k in components)
     conf=m['success_n']/(m['success_n']+policy['confidence_k'])
     # Fixed shrinkage toward previous normalized weight; no within-round min/max stretching.
     q=normalized(conf*q0+(1-conf)*old/50);raw=mapped(q)
     step=policy['max_performance_step'];final=max(old-step,min(old+step,raw));reasons.append('observational descriptive evidence, not causal algorithm score')
+    if profile=='GPT' and concentrated:reasons.append('token concentration observed (observational only; does not hold GPT per 2026-12-19 pt117u)')
    else:reasons.append('sparse/confounded/missing matched data: hold')
    f=policy['fault'];severe=m['recent_faults']>=f['recent_min_count'] or (m['fault_den']>=f['severe_min_n'] and m['faults']>=f['severe_min_count'] and m['fault_rate']>=f['severe_rate'])
    if severe:final=min(final,30);reasons.append('channel-fault protection cap30')

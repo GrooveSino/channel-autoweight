@@ -94,5 +94,12 @@
     "unknown_alone": false,
     "retry_not_original": true,
     "note": "Unknown alone does not block an earned increase on any GPT/CC channel. Rescue/retry evidence may only block increases. Confirmed channel_fault and explicit_empty still use fault cap30. Authorized 2026-11-26 pt80u."
+  },
+  "gpt_participation": {
+    "gpt_token_diversity_gate": false,
+    "cc_token_diversity_gate": true,
+    "authorized_by": "pt117u",
+    "authorized_at": "2026-12-19T06:10:00+08:00",
+    "note": "Groove: all enabled GPT channels must participate in automatic weight writes. For GPT, tokens>=3 and top_share<=0.5 are observational only; min_real_success, matched n>=20, >=2 components, +/-6 step, 0-50, fault cap30, rescue/retry block and soft caps remain. #101 stays out of scope (draining, weight 0)."
   }
 }

@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "manifest_sha256": "825fb6163eb5609e3166bf6a2d9b294143eecc661395131c6f2c032f7b9882e1",
+  "manifest_sha256": "443441439192adc767aad9d7528879b4bfb1ddcf98abc87e237645be8f8c257c",
   "checks": [
     "controller Python 11 tests (74-key live allowlist: 8 active channels on fiberstate-reverix native PG17 newapi; removes draining #101 [HL]-GPT-0.16 at weight=0; keeps #26 [KRL]-GPT-0.15 with 8 enabled abilities; #2 SWBS gpt-6.1-terra and #2/#23/#26/#73 gpt-6.3-astra included; validate allows [HL]-GPT-0.13 default gpt-6.1-terra enabled=False)",
     "isolated PostgreSQL17 weight_sql builder 0/50 apply+rollback, drift rejection, ability insertion rejection, production_access false",
@@ -28,9 +28,9 @@
     "production_access": false,
     "root": "/tmp/weight-only-test-hakr0bty"
   },
-  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261219-0546+0800-live74-fiberstate-add108-bl63a-drop2-63a-ability-keys.json",
-  "allowlist_sha256": "dbdac6febd4dec95f97d291751c4b58cd223f9f9f6bd598b10e16b21629ce33a",
-  "previous_allowlist_sha256": "fce4038b271cd31f87a6eab845b4a14f8f34aff91bcb995a79b2e9fa01ab93ea",
+  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261219-1938+0800-live66-fiberstate-drop26-krl015-ability-keys.json",
+  "allowlist_sha256": "cb99477a3406397c25a6ebb9008511d73d3581668c858299e399e49d46787a23",
+  "previous_allowlist_sha256": "dbdac6febd4dec95f97d291751c4b58cd223f9f9f6bd598b10e16b21629ce33a",
   "amendment": "2026-12-18 17:23 Asia/Shanghai: Groove asked in 🫀主站总领 to lower #101 [HL]-GPT-0.16 weight to 0, check every 3h for remaining traffic/stickiness, and delete once unused. Verified #101 already at weight=0; removed #101 from auto-weight scope (9->8 channels / 82->74 keys) so scheduled rounds will not raise it back.",
   "main_sha_pin": "88e0646ff79d8b99e27164c6ae6267aa505a234b",
   "pg_test": {
@@ -43,13 +43,13 @@
       "ability insertion rejected",
       "rollback external drift rejected",
       "disabled/extra/missing/out-of-range rejected",
-      "allowlist 74 fiberstate removes draining #101 [HL]-GPT-0.16 (weight=0), keeps #26 [KRL]-GPT-0.15 (8 keys)",
+      "allowlist 66 fiberstate removes disabled #26 [KRL]-GPT-0.15 (8 keys) and draining #101 [HL]-GPT-0.16, include #2/#23/#73/#101 gpt-6.3-astra and #2 SWBS gpt-6.1-terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
       "HL terra disabled exception validate and weight-only SQL",
       "other disabled ability rejected",
       "en_US.UTF-8 collation: abilities ordered by COLLATE \"C\" like canon(), gpt-6-astra/gpt-6.1-sol mixed, apply+rollback+drift rejection"
     ],
     "production_access": false,
-    "root": "/tmp/weight-only-test-9_1__8yl"
+    "root": "/tmp/weight-only-test-lpis_x1s"
   },
   "collate_c_fix": {
     "at": "2026-12-18 Asia/Shanghai",
@@ -81,9 +81,9 @@
     "pre_backup": "/workspace/ops/rb8-v2-20261125/pre-drop101-hl016-20261218-1724",
     "previous_manifest_sha256": "69ca9fbdcdf2e0d41e356271436c13bad06e1947372720bb6bf1a027156cc8a1"
   },
-  "allowlist_path": "/workspace/ops/channel-weight-only/authorization/20261219-0546+0800-live74-fiberstate-add108-bl63a-drop2-63a-ability-keys.json",
-  "channels_count": 9,
-  "abilities_count": 74,
+  "allowlist_path": "/workspace/ops/channel-weight-only/authorization/20261219-1938+0800-live66-fiberstate-drop26-krl015-ability-keys.json",
+  "channels_count": 8,
+  "abilities_count": 66,
   "note": "Added #108 [BL]-GPT-0.1-6.3A (1 key, weight=45) per Groove 2026-12-19 05:45 CST instruction and synced #2 [SWBS]-GPT-0.16 removal of gpt-6.3-astra (7 keys); test_rb8 11/11, real PG17 test_weight_sql 11/11, live --preflight verified (0 writes).",
   "gpt_participation_20261219": {
     "at": "2026-12-19T06:13:14.282191+08:00",
@@ -93,9 +93,17 @@
     "regression": "test_rb8 12/12, isolated PG17 11/11",
     "pre_backup": "/workspace/ops/rb8-v2-20261125/pre-gpt-concentration-relax-20261219-0612"
   },
-  "updated_at": "2026-12-19T11:37:02.909405+08:00",
+  "updated_at": "2026-12-19T19:39:51.395588+08:00",
   "daily_review_20261219": {
     "summary": "Classify sanitized type=5/type=2 upstream connection/stream-read/500 errors as channel_fault and content-safety/request-param errors as client; 13/13 unit tests + isolated PG17 tests + verify_install + read-only --preflight passed",
     "production_write": false
+  },
+  "drop26_krl015_20261219": {
+    "at": "2026-12-19T19:39:51.395588+08:00",
+    "authorized_by": "pt118u (Groove 1:1, 2026-12-19 19:37 CST: 「你正常写入吧 我把krl停了 那玩意儿有点波动的」)",
+    "change": "Remove disabled #26 [KRL]-GPT-0.15 (status=2, weight=40, 8 abilities disabled) from allowlist (74->66 keys, 9->8 active channels), policy.json, weight_sql.py, rb8.py, tests, and STATE.json baseline. #26 itself not modified.",
+    "pre_backup": "/workspace/ops/rb8-v2-20261125/pre-drop26-20261219-1938",
+    "previous_manifest_sha256": "825fb6163eb5609e3166bf6a2d9b294143eecc661395131c6f2c032f7b9882e1",
+    "regression": "test_rb8 13/13, isolated PG17 test_weight_sql passed (production_access=false)"
   }
 }

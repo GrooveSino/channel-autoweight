@@ -11,7 +11,6 @@
   "ids": [
     2,
     23,
-    26,
     67,
     68,
     72,
@@ -23,7 +22,6 @@
     "GPT": [
       2,
       23,
-      26,
       73,
       108
     ],
@@ -101,5 +99,10 @@
     "authorized_by": "pt117u",
     "authorized_at": "2026-12-19T06:10:00+08:00",
     "note": "Groove: all enabled GPT channels must participate in automatic weight writes. For GPT, tokens>=3 and top_share<=0.5 are observational only; min_real_success, matched n>=20, >=2 components, +/-6 step, 0-50, fault cap30, rescue/retry block and soft caps remain. #101 stays out of scope (draining, weight 0)."
+  },
+  "scope_change_drop26": {
+    "authorized_by": "pt118u",
+    "authorized_at": "2026-12-19T19:37:00+08:00",
+    "note": "Groove disabled #26 [KRL]-GPT-0.15 (fluctuation) and asked to keep writing normally. #26 removed from auto-weight scope (9->8 channels, 74->66 keys); #26 itself is not modified and stays disabled at weight 40. #101 stays out of scope."
   }
 }

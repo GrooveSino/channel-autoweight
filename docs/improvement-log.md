@@ -656,3 +656,9 @@ cycle及四个ordinal / 每项案例是否仍适用 / 新增或修订证据 / �
   2. \`rb8.py\` 新增枚举字段 \`stream_error_class\`（仅导出 \`channel/client/unknown\`，不导出原始错误文本）并接入 \`classify()\`，补齐 \`type=2, ct=0, stream_status.status='error'\`（\`handler_stop/eof/done\`）112 条真实上游流式中断识别，同时保留 \`client_gone\` 与客户端流式报错不误判。
 - 7 轮今日窗口回放验证 0 次误触发 \`cap30\`。\`test_rb8.py\` 11/11 OK，隔离本地 PG17 \`test_weight_sql.py\`（\`production_access=false\`）11/11 PASSED，\`rb8.verify_install()\` 与只读 \`rb8.py --preflight\` 通过。
 - 新 \`manifest.json\` SHA256：\`15a1b49264e57db1cdbdeb4aed3157b46ad245074305ad25f96be1887d34cf80\`（未执行 \`--apply\`，只推隔离分支 \`rb8/main-v2-20261125\`）。
+
+## DAILY-REVIEW-20261219（2026-12-19 例程复盘）
+
+- 日期：2026-12-19 11:31–11:38（Asia/Shanghai）；分支 `rb8/main-v2-20261125`；全程只读取证与 `--preflight` 校验，未执行 `--apply`。
+- 证据与改进：基于近 24h 在役 9 渠道 `newapi` 只读日志，补齐 `rb8.py` `export_sql()` 中 `type=5` 与 `type=2 ct=0` 仍漏判为 `unknown` 的 21 条上游故障（`Model connection interrupted`、`Stream read interrupted` / `scanner_error`、`An error occurred while processing your request`）与 18 条客户端/内容安全拒答（`flagged for possible cybersecurity risk`、`Model safety restriction`、请求参数/工具调用/图片格式/版本错误），将 `unknown` 盲区减少 55%；单令牌 `#73 [HL]-GPT-0.13` 31 条会话拒收保持 `unknown` 不误杀。
+- 验收：`test_rb8.py` 13/13 OK、隔离 PG17 `test_weight_sql.py` passed (`production_access=false`)、`verify_install()` OK、`--preflight` verified；新 `manifest.json` SHA256 `825fb6163eb5609e3166bf6a2d9b294143eecc661395131c6f2c032f7b9882e1`；详见 `docs/daily-review-20261219.md`。

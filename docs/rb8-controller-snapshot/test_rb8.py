@@ -222,6 +222,17 @@ class RB8Tests(unittest.TestCase):
    'upstream http/2 stream failed',
    'upstream response stream',
    'response interrupted',
+   'Model connection interrupted',
+   'Stream read interrupted',
+   'An error occurred while processing your request',
+   'Model safety restriction',
+   'flagged for possible cybersecurity risk',
+   'Please check the request parameters',
+   'No tool call found for function call output',
+   'unsupported image format',
+   'model connection interrupted',
+   'stream read interrupted',
+   'an error occurred while processing your request',
   ]:
    self.assertIn(needle,sql)
   # Privacy invariant: never export raw content or raw end_error.
@@ -263,5 +274,18 @@ class RB8Tests(unittest.TestCase):
   self.assertEqual(ms_ch[2]['recent_faults'],2)
   self.assertEqual(t_ch[2],30)
   self.assertTrue(any('channel-fault protection cap30' in x for x in r_ch[2]['reasons']))
+
+ def test_scanner_error_and_safety_refusal_classification(self):
+  # 2026-12-19 evidence: scanner_error with stream_error_class='channel' counts as channel_fault;
+  # cybersecurity/safety refusal with stream_error_class='client' stays client and never triggers cap30.
+  r_scan={'id':10,'created_at':1000,'type':2,'channel_id':26,'model_name':'gpt-6.3-astra','use_time':97,'is_stream':True,'ct':0,'pt':0,'rid':'rs1','has_rid':True,'tok':'t1','error_class':None,'end_reason':'scanner_error','stream_error_class':'channel','frt_v2':True,'timing_measured':True,'chunks':0,'toolish':False}
+  self.assertEqual(rb8.classify(r_scan,1),'channel_fault')
+  r_safe=dict(r_scan,id=11,rid='rs2',end_reason='handler_stop',stream_error_class='client')
+  self.assertEqual(rb8.classify(r_safe,1),'client')
+  # type=5 Model connection interrupted -> channel_fault; Model safety restriction -> client.
+  r_t5_ch=dict(r_scan,id=12,type=5,rid='rs3',error_class='channel',stream_error_class=None)
+  r_t5_cli=dict(r_scan,id=13,type=5,rid='rs4',error_class='client',stream_error_class=None)
+  self.assertEqual(rb8.classify(r_t5_ch,1),'channel_fault')
+  self.assertEqual(rb8.classify(r_t5_cli,1),'client')
 
 if __name__=='__main__':unittest.main()

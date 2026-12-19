@@ -3,11 +3,11 @@
   "local_branch": "rb8/main-v2-20261125",
   "source_repo": "https://github.com/GrooveSino/channel-autoweight",
   "sha256": {
-    "/workspace/ops/rb8-v2-20261125/rb8.py": "879e11b9ec74db028a67561831aa2bb294f30e4a3a2a69c6b59bb91d8d8138e0",
+    "/workspace/ops/rb8-v2-20261125/rb8.py": "46a5a90f74fd8a58583e14e6a43f422b80e6371216affcbbdfd840cdfa5da9a1",
     "/workspace/ops/rb8-v2-20261125/policy.json": "09e4a5144c536d67b94c429d2b5f4b41f1ebb999ada5c9fa44143419109f2ecc",
     "/workspace/ops/rb8-v2-20261125/weight_sql.py": "bff718af19f6036400dc03b0e1e3c5caa84d2aae9bc3f0f1f309cd2038e81eba",
     "/workspace/ops/rb8-v2-20261125/awfirstpass": "516e9794c4535882953eceb7526704e438855bb4d0ab7e6d30341dfe4fda3957",
-    "/workspace/ops/rb8-v2-20261125/test_rb8.py": "e263cfbc1efc2ec3481b47e5e64b36a449d4154ca8d8f30428e64ef5b1c25a1d",
+    "/workspace/ops/rb8-v2-20261125/test_rb8.py": "3025d7d3c169b0e9eab46ee32b07f78f7db1879298a01b6be11199ffd356a356",
     "/workspace/ops/rb8-v2-20261125/test_weight_sql.py": "96c61fcc1717f79505d044348dfb8020cbe699511cf9e05b38ca9993917f9014",
     "/workspace/rb8-main-v2-20261125/firstpass/policy.go": "2ab5c6bedc646bc6f3d8cc1980d2e5e1cec1be28a77f016a9db68ecda31279b2",
     "/workspace/rb8-main-v2-20261125/firstpass/strength.go": "5e66d456f0a9c6efc71e143584655803f3553b7da6bd2a610cb5b430ad6d85d7",

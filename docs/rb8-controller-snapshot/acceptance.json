@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "manifest_sha256": "5e5e287938b7defab6d151766361257d937e4b0f8bb024daed64b76a9ea96d1e",
+  "manifest_sha256": "825fb6163eb5609e3166bf6a2d9b294143eecc661395131c6f2c032f7b9882e1",
   "checks": [
     "controller Python 11 tests (74-key live allowlist: 8 active channels on fiberstate-reverix native PG17 newapi; removes draining #101 [HL]-GPT-0.16 at weight=0; keeps #26 [KRL]-GPT-0.15 with 8 enabled abilities; #2 SWBS gpt-6.1-terra and #2/#23/#26/#73 gpt-6.3-astra included; validate allows [HL]-GPT-0.13 default gpt-6.1-terra enabled=False)",
     "isolated PostgreSQL17 weight_sql builder 0/50 apply+rollback, drift rejection, ability insertion rejection, production_access false",
@@ -9,7 +9,7 @@
     "policy components e2e_tps 0.50, ttft 0.25, matched_e2e 0.25",
     "report rate column also shows gpt-6.2-sol TPS for the same monitoring window"
   ],
-  "python_tests": "test_rb8.py 12 ok",
+  "python_tests": "test_rb8.py 13 ok",
   "postgres_tests": {
     "passed": true,
     "tests": [
@@ -20,15 +20,15 @@
       "ability insertion rejected",
       "rollback external drift rejected",
       "disabled/extra/missing/out-of-range rejected",
-      "allowlist 74 fiberstate removes draining #101 [HL]-GPT-0.16 (weight=0), keeps #26 [KRL]-GPT-0.15 (8 keys)",
+      "allowlist 74 fiberstate removes draining #101 [HL]-GPT-0.16 (weight=0), keeps #26 [KRL]-GPT-0.15 (8 keys), include #2/#23/#73/#101 gpt-6.3-astra and #2 SWBS gpt-6.1-terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
       "HL terra disabled exception validate and weight-only SQL",
       "other disabled ability rejected",
       "en_US.UTF-8 collation: abilities ordered by COLLATE \"C\" like canon(), gpt-6-astra/gpt-6.1-sol mixed, apply+rollback+drift rejection"
     ],
     "production_access": false,
-    "root": "/tmp/weight-only-test-9_1__8yl"
+    "root": "/tmp/weight-only-test-hakr0bty"
   },
-  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261218-1724+0800-live74-fiberstate-drop101-hl016-ability-keys.json",
+  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261219-0546+0800-live74-fiberstate-add108-bl63a-drop2-63a-ability-keys.json",
   "allowlist_sha256": "dbdac6febd4dec95f97d291751c4b58cd223f9f9f6bd598b10e16b21629ce33a",
   "previous_allowlist_sha256": "fce4038b271cd31f87a6eab845b4a14f8f34aff91bcb995a79b2e9fa01ab93ea",
   "amendment": "2026-12-18 17:23 Asia/Shanghai: Groove asked in 🫀主站总领 to lower #101 [HL]-GPT-0.16 weight to 0, check every 3h for remaining traffic/stickiness, and delete once unused. Verified #101 already at weight=0; removed #101 from auto-weight scope (9->8 channels / 82->74 keys) so scheduled rounds will not raise it back.",
@@ -92,5 +92,10 @@
     "root_cause_0559": "#26 top_share 0.726>0.5; #73 top_share 0.568>0.5; #108 tokens 2<3 and top_share 0.929>0.5 -> hold at rb8.py line 149",
     "regression": "test_rb8 12/12, isolated PG17 11/11",
     "pre_backup": "/workspace/ops/rb8-v2-20261125/pre-gpt-concentration-relax-20261219-0612"
+  },
+  "updated_at": "2026-12-19T11:37:02.909405+08:00",
+  "daily_review_20261219": {
+    "summary": "Classify sanitized type=5/type=2 upstream connection/stream-read/500 errors as channel_fault and content-safety/request-param errors as client; 13/13 unit tests + isolated PG17 tests + verify_install + read-only --preflight passed",
+    "production_write": false
   }
 }

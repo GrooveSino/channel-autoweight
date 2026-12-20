@@ -24,10 +24,40 @@ def atomic(p,x):
   os.replace(name,p);fd=os.open(p.parent,os.O_RDONLY);os.fsync(fd);os.close(fd)
  finally:
   if os.path.exists(name):os.unlink(name)
+class DatabaseOperationError(RuntimeError):
+ # Carries the label and a sanitized failure category; never the SQL text or credentials.
+ def __init__(self,folder,label,category):
+  super().__init__('Database operation failed; inspect private evidence '+str(folder))
+  self.label=label;self.category=category
+def db_failure_category(stderr,exc=None):
+ # 2026-12-20 evidence: since 04:35 the default endpoint refuses newapi
+ # ("database "newapi" is not currently accepting connections"); later rounds only
+ # produced round-readonly-*-55432 snapshots. Categorize without exporting raw stderr.
+ if isinstance(exc,subprocess.TimeoutExpired):return 'ssh_or_psql_timeout'
+ s=(stderr or '').lower()
+ if 'is not currently accepting connections' in s:return 'database_not_accepting_connections'
+ if 'connection to server' in s or 'could not connect' in s:return 'database_connection_failed'
+ if 'ssh:' in s or 'connection timed out' in s or 'could not resolve hostname' in s or 'connection closed' in s:return 'ssh_transport_failed'
+ if 'error:' in s or 'fatal:' in s:return 'sql_or_server_error'
+ return 'unknown_database_failure'
 def db(sql,folder,label):
- r=subprocess.run(SSH,input=sql,capture_output=True,text=True,timeout=90);save(folder/(label+'.stderr.txt'),r.stderr)
- if r.returncode:raise RuntimeError('Database operation failed; inspect private evidence '+str(folder))
+ try:r=subprocess.run(SSH,input=sql,capture_output=True,text=True,timeout=90)
+ except subprocess.TimeoutExpired as e:
+  raise DatabaseOperationError(folder,label,db_failure_category('',e)) from e
+ save(folder/(label+'.stderr.txt'),r.stderr)
+ if r.returncode:raise DatabaseOperationError(folder,label,db_failure_category(r.stderr))
  return r.stdout
+def record_export_failure(folder,mode,started,err):
+ # Export is the first DB access and is READ ONLY, and UNCERTAIN.json is only created
+ # immediately before a write. A failure here therefore means zero production writes.
+ # Mark the run as failed instead of leaving status.json at "started" (as happened for
+ # rb8-20261220-043510+0800 and the 2026-12-20 11:40 preflight).
+ category=getattr(err,'category',None) or ('export_output_invalid' if isinstance(err,ValueError) else 'unknown_database_failure')
+ info={'mode':mode,'state':'failed','stage':'export_readonly','started':started,'failed_at':now(),
+       'failure_category':category,'production_write_attempted':False,'uncertain_latch_set':(HOME/'UNCERTAIN.json').exists(),
+       'authorized_by':['pt70u']}
+ atomic(folder/'status.json',info)
+ return info
 READ="BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY; SET LOCAL statement_timeout='30s'; "+w.QUERY+'; ROLLBACK;'
 def export_sql():
  # Only selected telemetry exported; no prompt, content, API key or raw other leaves production.
@@ -260,7 +290,11 @@ def main():
  started=now();save(folder/'status.json',{'mode':'run' if a.apply else 'check-only','state':'started','started':started,'authorized_by':['pt70u']})
  cfgbytes=[p.read_bytes() for p in CONFIGS];cfghash=[hashlib.sha256(b).hexdigest() for b in cfgbytes];cfg=[json.loads(b) for b in cfgbytes]
  state_before=KRL.read_bytes();ks=json.loads(state_before);save(folder/'krl-state-before.json',ks)
- sql=export_sql();save(folder/'export.sql',sql);data=json.loads(db(sql,folder,'export'));save(folder/'export.json',data)
+ sql=export_sql();save(folder/'export.sql',sql)
+ try:data=json.loads(db(sql,folder,'export'))
+ except (RuntimeError,ValueError,OSError) as e:
+  record_export_failure(folder,'run' if a.apply else 'check-only',started,e);raise
+ save(folder/'export.json',data)
  before=w.canon(data['snapshot']);assert len(before['channels'])==8 and len(before['abilities'])==66
  schema=data['schema'];assert schema['custom_triggers']==0 and len(schema['weights'])==2 and all(v['type']=='int8' for v in schema['weights'])
  current={c['id']:c['weight'] for c in before['channels']}

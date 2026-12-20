@@ -289,4 +289,37 @@ class RB8Tests(unittest.TestCase):
   self.assertEqual(rb8.classify(r_t5_ch,1),'channel_fault')
   self.assertEqual(rb8.classify(r_t5_cli,1),'client')
 
+ def test_export_failure_marks_run_failed_without_write(self):
+  # 2026-12-20 evidence: rb8-20261220-043510+0800 (--apply) and the 11:40 preflight both died at the
+  # READ ONLY export because newapi on the default endpoint refused connections, yet status.json
+  # stayed "started". The failure must be recorded as failed / export_readonly / no write attempted,
+  # and the sanitized category must not leak raw stderr.
+  import tempfile,subprocess
+  msg='psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: FATAL:  database "newapi" is not currently accepting connections'
+  self.assertEqual(rb8.db_failure_category(msg),'database_not_accepting_connections')
+  self.assertEqual(rb8.db_failure_category('ssh: connect to host fiberstate-reverix port 22: Connection timed out'),'ssh_transport_failed')
+  self.assertEqual(rb8.db_failure_category('',subprocess.TimeoutExpired('ssh',90)),'ssh_or_psql_timeout')
+  self.assertEqual(rb8.db_failure_category('ERROR:  relation "logs" does not exist'),'sql_or_server_error')
+  self.assertTrue(issubclass(rb8.DatabaseOperationError,RuntimeError))
+  with tempfile.TemporaryDirectory() as td:
+   folder=Path(td)
+   rb8.save(folder/'status.json',{'mode':'run','state':'started','started':'t0','authorized_by':['pt70u']})
+   err=rb8.DatabaseOperationError(folder,'export',rb8.db_failure_category(msg))
+   info=rb8.record_export_failure(folder,'run','t0',err)
+   st=json.loads((folder/'status.json').read_text())
+   self.assertEqual(st,info)
+   self.assertEqual(st['state'],'failed')
+   self.assertEqual(st['stage'],'export_readonly')
+   self.assertEqual(st['failure_category'],'database_not_accepting_connections')
+   self.assertIs(st['production_write_attempted'],False)
+   self.assertNotIn('PGSQL',json.dumps(st))
+   self.assertEqual((folder/'status.json').stat().st_mode & 0o777,0o600)
+   info2=rb8.record_export_failure(folder,'check-only','t0',ValueError('bad json'))
+   self.assertEqual(info2['failure_category'],'export_output_invalid')
+   self.assertEqual(info2['mode'],'check-only')
+  src=Path(rb8.__file__).read_text()
+  self.assertIn("record_export_failure(folder,'run' if a.apply else 'check-only',started,e);raise",src)
+  # Classification rules and read-only export are unchanged by this guard.
+  self.assertIn('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY',rb8.export_sql())
+
 if __name__=='__main__':unittest.main()

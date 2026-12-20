@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "manifest_sha256": "443441439192adc767aad9d7528879b4bfb1ddcf98abc87e237645be8f8c257c",
+  "manifest_sha256": "b2efc596d3a5e1d5bb303954c252b8bcb62ba72db15051c8f3bb7e9ce619bdcd",
   "checks": [
     "controller Python 11 tests (74-key live allowlist: 8 active channels on fiberstate-reverix native PG17 newapi; removes draining #101 [HL]-GPT-0.16 at weight=0; keeps #26 [KRL]-GPT-0.15 with 8 enabled abilities; #2 SWBS gpt-6.1-terra and #2/#23/#26/#73 gpt-6.3-astra included; validate allows [HL]-GPT-0.13 default gpt-6.1-terra enabled=False)",
     "isolated PostgreSQL17 weight_sql builder 0/50 apply+rollback, drift rejection, ability insertion rejection, production_access false",
@@ -9,7 +9,7 @@
     "policy components e2e_tps 0.50, ttft 0.25, matched_e2e 0.25",
     "report rate column also shows gpt-6.2-sol TPS for the same monitoring window"
   ],
-  "python_tests": "test_rb8.py 13 ok",
+  "python_tests": "test_rb8.py 14 ok",
   "postgres_tests": {
     "passed": true,
     "tests": [
@@ -49,7 +49,7 @@
       "en_US.UTF-8 collation: abilities ordered by COLLATE \"C\" like canon(), gpt-6-astra/gpt-6.1-sol mixed, apply+rollback+drift rejection"
     ],
     "production_access": false,
-    "root": "/tmp/weight-only-test-lpis_x1s"
+    "root": "/tmp/weight-only-test-sqaz06sc"
   },
   "collate_c_fix": {
     "at": "2026-12-18 Asia/Shanghai",
@@ -93,7 +93,7 @@
     "regression": "test_rb8 12/12, isolated PG17 11/11",
     "pre_backup": "/workspace/ops/rb8-v2-20261125/pre-gpt-concentration-relax-20261219-0612"
   },
-  "updated_at": "2026-12-19T19:39:51.395588+08:00",
+  "updated_at": "2026-12-20T11:41:05.965992+08:00",
   "daily_review_20261219": {
     "summary": "Classify sanitized type=5/type=2 upstream connection/stream-read/500 errors as channel_fault and content-safety/request-param errors as client; 13/13 unit tests + isolated PG17 tests + verify_install + read-only --preflight passed",
     "production_write": false
@@ -105,5 +105,14 @@
     "pre_backup": "/workspace/ops/rb8-v2-20261125/pre-drop26-20261219-1938",
     "previous_manifest_sha256": "825fb6163eb5609e3166bf6a2d9b294143eecc661395131c6f2c032f7b9882e1",
     "regression": "test_rb8 13/13, isolated PG17 test_weight_sql passed (production_access=false)"
+  },
+  "daily_review_20261220": {
+    "at": "2026-12-20T11:41:05.965992+08:00",
+    "summary": "Guardrail/observability: when the READ ONLY export fails (e.g. default endpoint reports newapi not accepting connections since 2026-12-20 04:35 CST), rb8.py records status.json state=failed, stage=export_readonly, sanitized failure_category, production_write_attempted=false, instead of leaving state=started. No scoring, classification, scope or DB endpoint change.",
+    "regression": "test_rb8 14/14, isolated PG17 test_weight_sql passed (production_access=false), offline replay of 18 saved exports identical old vs new",
+    "pre_daily_backup": "/workspace/ops/rb8-v2-20261125/pre-daily-20261220",
+    "previous_manifest_sha256": "443441439192adc767aad9d7528879b4bfb1ddcf98abc87e237645be8f8c257c",
+    "production_write": false,
+    "preflight": "read-only --preflight could not complete: default endpoint refused newapi connections; substituted live_snap (round-readonly-20261220-1030-55432) == STATE snapshot check"
   }
 }

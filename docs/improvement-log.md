@@ -662,3 +662,11 @@ cycle及四个ordinal / 每项案例是否仍适用 / 新增或修订证据 / �
 - 日期：2026-12-19 11:31–11:38（Asia/Shanghai）；分支 `rb8/main-v2-20261125`；全程只读取证与 `--preflight` 校验，未执行 `--apply`。
 - 证据与改进：基于近 24h 在役 9 渠道 `newapi` 只读日志，补齐 `rb8.py` `export_sql()` 中 `type=5` 与 `type=2 ct=0` 仍漏判为 `unknown` 的 21 条上游故障（`Model connection interrupted`、`Stream read interrupted` / `scanner_error`、`An error occurred while processing your request`）与 18 条客户端/内容安全拒答（`flagged for possible cybersecurity risk`、`Model safety restriction`、请求参数/工具调用/图片格式/版本错误），将 `unknown` 盲区减少 55%；单令牌 `#73 [HL]-GPT-0.13` 31 条会话拒收保持 `unknown` 不误杀。
 - 验收：`test_rb8.py` 13/13 OK、隔离 PG17 `test_weight_sql.py` passed (`production_access=false`)、`verify_install()` OK、`--preflight` verified；新 `manifest.json` SHA256 `825fb6163eb5609e3166bf6a2d9b294143eecc661395131c6f2c032f7b9882e1`；详见 `docs/daily-review-20261219.md`。
+
+## DAILY-REVIEW-20261220（2026-12-20 例程复盘）
+
+- 日期：2026-12-20 11:36–11:45（Asia/Shanghai）；分支 `rb8/main-v2-20261125`；全程未执行 `--apply`，无生产写入。
+- 证据：12-20 04:35 正式轮 `rb8-20261220-043510+0800` 与 11:40 只读 preflight 均在只读导出阶段失败，默认端点报 `database "newapi" is not currently accepting connections`；此后正式调权停摆，仅有 `round-readonly-20261220-{0733,0901,1030}-55432` 只读快照，其 8 渠道 / 66 键与 `STATE.json` 一致。失败目录的 `status.json` 停留在 `state=started`。
+- 改进：`rb8.py` 在只读导出失败时把 `status.json` 记为 `state=failed, stage=export_readonly`，附脱敏 `failure_category` 与 `production_write_attempted=false`；不改评分、分类、范围、SQL 或连接端点。`unknown` 样本（在管渠道 18 条）因无法读取 `newapi` 原始报错而未改分类。
+- 验收：`test_rb8.py` 14/14 OK、隔离 PG17 `test_weight_sql.py` passed（`production_access=false`）、18 份导出离线回放新旧一致、`verify_install()` OK；`--preflight` 因端点拒绝连接未完成，已正确记录 failed 状态。`manifest.json` SHA256 `443441439192adc767aad9d7528879b4bfb1ddcf98abc87e237645be8f8c257c` → `b2efc596d3a5e1d5bb303954c252b8bcb62ba72db15051c8f3bb7e9ce619bdcd`；详见 `docs/daily-review-20261220.md`。
+- 待定：控制器是否切换到 55432 需 Groove 授权。

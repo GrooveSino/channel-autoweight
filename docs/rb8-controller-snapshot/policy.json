@@ -11,7 +11,6 @@
   "ids": [
     2,
     23,
-    26,
     67,
     68,
     72,
@@ -23,7 +22,6 @@
     "GPT": [
       2,
       23,
-      26,
       73,
       108
     ],
@@ -122,5 +120,26 @@
     "krl_cap": 50,
     "cc_cap": 50,
     "note": "Groove authorized switching controller to live 55432 personal newapi, re-adding re-enabled #26 [KRL]-GPT-0.15 (9 channels / 74 keys) with cap 50, and capping other GPT channels (#2, #23, #73, #108) at <=25 via operator soft_caps while leaving CC channels (#67, #68, #72, #106) at 50."
+  },
+  "drop26_gpt_cap30_20261220": {
+    "authorized_at": "2026-12-20T16:52:00+08:00",
+    "authorized_in": "🫀主站总领",
+    "endpoint": "fiberstate-reverix postgresql-personal /var/run/postgresql-personal:55432 newapi",
+    "dropped_id": 26,
+    "gpt_cap": 30,
+    "gpt_ids": [
+      2,
+      23,
+      73,
+      108
+    ],
+    "cc_cap": 50,
+    "cc_ids": [
+      67,
+      68,
+      72,
+      106
+    ],
+    "note": "Groove paused #26 [KRL]-GPT-0.15 (status=2) and set other GPT channels (#2/#23/#73/#108) operator soft_caps to 30; #26 removed from auto-weight scope (9->8 channels, 74->66 keys) without modifying #26; CC channels stay at 50."
   }
 }

@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "manifest_sha256": "4324768db0898676c9fd6c4974b9ba3103ca20d164a3d520350da4bbbc4c9803",
+  "manifest_sha256": "282481b365b3b17aaef3b305352f1deff7546dc166b61a8103ec4079dc6a32d0",
   "checks": [
     "controller Python 11 tests (74-key live allowlist: 8 active channels on fiberstate-reverix native PG17 newapi; removes draining #101 [HL]-GPT-0.16 at weight=0; keeps #26 [KRL]-GPT-0.15 with 8 enabled abilities; #2 SWBS gpt-6.1-terra and #2/#23/#26/#73 gpt-6.3-astra included; validate allows [HL]-GPT-0.13 default gpt-6.1-terra enabled=False)",
     "isolated PostgreSQL17 weight_sql builder 0/50 apply+rollback, drift rejection, ability insertion rejection, production_access false",
@@ -28,8 +28,8 @@
     "production_access": false,
     "root": "/tmp/weight-only-test-hakr0bty"
   },
-  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261219-1938+0800-live66-fiberstate-drop26-krl015-ability-keys.json",
-  "allowlist_sha256": "cb99477a3406397c25a6ebb9008511d73d3581668c858299e399e49d46787a23",
+  "allowlist": "/workspace/ops/channel-weight-only/authorization/20261220-1653+0800-live66-fiberstate55432-drop26-gptcap30-ability-keys.json",
+  "allowlist_sha256": "66104b3e59bb90e0a02e8e32bd8d6f5181b9bc4e6adfabbced4f87c9d0361827",
   "previous_allowlist_sha256": "dbdac6febd4dec95f97d291751c4b58cd223f9f9f6bd598b10e16b21629ce33a",
   "amendment": "2026-12-18 17:23 Asia/Shanghai: Groove asked in 🫀主站总领 to lower #101 [HL]-GPT-0.16 weight to 0, check every 3h for remaining traffic/stickiness, and delete once unused. Verified #101 already at weight=0; removed #101 from auto-weight scope (9->8 channels / 82->74 keys) so scheduled rounds will not raise it back.",
   "main_sha_pin": "88e0646ff79d8b99e27164c6ae6267aa505a234b",
@@ -81,7 +81,7 @@
     "pre_backup": "/workspace/ops/rb8-v2-20261125/pre-drop101-hl016-20261218-1724",
     "previous_manifest_sha256": "69ca9fbdcdf2e0d41e356271436c13bad06e1947372720bb6bf1a027156cc8a1"
   },
-  "allowlist_path": "/workspace/ops/channel-weight-only/authorization/20261219-1938+0800-live66-fiberstate-drop26-krl015-ability-keys.json",
+  "allowlist_path": "/workspace/ops/channel-weight-only/authorization/20261220-1653+0800-live66-fiberstate55432-drop26-gptcap30-ability-keys.json",
   "channels_count": 8,
   "abilities_count": 66,
   "note": "Added #108 [BL]-GPT-0.1-6.3A (1 key, weight=45) per Groove 2026-12-19 05:45 CST instruction and synced #2 [SWBS]-GPT-0.16 removal of gpt-6.3-astra (7 keys); test_rb8 11/11, real PG17 test_weight_sql 11/11, live --preflight verified (0 writes).",
@@ -93,7 +93,7 @@
     "regression": "test_rb8 12/12, isolated PG17 11/11",
     "pre_backup": "/workspace/ops/rb8-v2-20261125/pre-gpt-concentration-relax-20261219-0612"
   },
-  "updated_at": "2026-12-20T11:41:05.965992+08:00",
+  "updated_at": "2026-12-20T16:54:16.287728+08:00",
   "daily_review_20261219": {
     "summary": "Classify sanitized type=5/type=2 upstream connection/stream-read/500 errors as channel_fault and content-safety/request-param errors as client; 13/13 unit tests + isolated PG17 tests + verify_install + read-only --preflight passed",
     "production_write": false
@@ -121,5 +121,14 @@
     "endpoint": "fiberstate-reverix /var/run/postgresql-personal:55432 newapi",
     "scope": "9 channels / 74 abilities (#26 [KRL]-GPT-0.15 re-added, cap 50; #2/#23/#73/#108 cap <=25; CC #67/#68/#72/#106 cap 50)",
     "manifest_sha256": "4324768db0898676c9fd6c4974b9ba3103ca20d164a3d520350da4bbbc4c9803"
+  },
+  "drop26_gpt_cap30_20261220": {
+    "at": "2026-12-20T16:54:16.287728+08:00",
+    "authorized_in": "🫀主站总领 (2026-12-20 16:52 CST)",
+    "scope": "8 channels / 66 abilities (#26 [KRL]-GPT-0.15 paused & removed; #2/#23/#73/#108 cap <=30; CC #67/#68/#72/#106 cap 50)",
+    "pre_backup": "/workspace/ops/rb8-v2-20261125/pre-drop26-gptcap30-20261220",
+    "previous_manifest_sha256": "4324768db0898676c9fd6c4974b9ba3103ca20d164a3d520350da4bbbc4c9803",
+    "manifest_sha256": "282481b365b3b17aaef3b305352f1deff7546dc166b61a8103ec4079dc6a32d0",
+    "allowlist_sha256": "66104b3e59bb90e0a02e8e32bd8d6f5181b9bc4e6adfabbced4f87c9d0361827"
   }
 }

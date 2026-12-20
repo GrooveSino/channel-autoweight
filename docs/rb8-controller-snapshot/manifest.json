@@ -3,11 +3,11 @@
   "local_branch": "rb8/main-v2-20261125",
   "source_repo": "https://github.com/GrooveSino/channel-autoweight",
   "sha256": {
-    "/workspace/ops/rb8-v2-20261125/rb8.py": "44b228cb0d8d74cd0ea6477b65c27036db97811123abf13e125aa4a9b7ac3b1e",
-    "/workspace/ops/rb8-v2-20261125/policy.json": "ae8e512385279ef4427df8e7c459def4c635a88b3d4eb3e746021f7bc818527c",
+    "/workspace/ops/rb8-v2-20261125/rb8.py": "7c54ea35f2a992ec46336a5beab6a93dd0d40a20672aa46a9b6274120e839dd4",
+    "/workspace/ops/rb8-v2-20261125/policy.json": "35cd1eaa3b6f47bf1caab2e76995cd84652840cb2151271cc4fe7be74aa3b158",
     "/workspace/ops/rb8-v2-20261125/weight_sql.py": "be205adcdc44f7be2408a4e0ae2fa5e02268f3104510054c95d28cb68716d50e",
     "/workspace/ops/rb8-v2-20261125/awfirstpass": "516e9794c4535882953eceb7526704e438855bb4d0ab7e6d30341dfe4fda3957",
-    "/workspace/ops/rb8-v2-20261125/test_rb8.py": "8d3b43ffd924ad257cc43aca14d4c2311082623fc5c24b3bcd4e6682b237903a",
+    "/workspace/ops/rb8-v2-20261125/test_rb8.py": "272ecc35f79d446af4ada329135451c448704d8696f6e2ea69c38ec288326467",
     "/workspace/ops/rb8-v2-20261125/test_weight_sql.py": "4fabf36c84cff6fb6946716dd9ff99b85a848f444e0f7bc282e408dd9efe0e81",
     "/workspace/rb8-main-v2-20261125/firstpass/policy.go": "2ab5c6bedc646bc6f3d8cc1980d2e5e1cec1be28a77f016a9db68ecda31279b2",
     "/workspace/rb8-main-v2-20261125/firstpass/strength.go": "5e66d456f0a9c6efc71e143584655803f3553b7da6bd2a610cb5b430ad6d85d7",
@@ -16,5 +16,7 @@
     "/workspace/reports/ops/channel-autoweight-go/config.json": "382aebd959f65ab633506d61f58a29b1b0f8127531b2bb7b380b46892bb022b8",
     "/workspace/reports/ops/channel-autoweight-claude/config.json": "cf15d93b4d129d1f8e9a2c462927b6ea09c3e06d73c590b85892267cba43b512",
     "/workspace/ops/channel-weight-only/authorization/20261220-1653+0800-live66-fiberstate55432-drop26-gptcap30-ability-keys.json": "66104b3e59bb90e0a02e8e32bd8d6f5181b9bc4e6adfabbced4f87c9d0361827"
-  }
+  },
+  "updated_at": "2026-12-20T18:07:17.494189+08:00",
+  "note": "2026-12-20 pt119u: introduce dynamic 3-component GMM-EM request quality tiering (High/Mid/Low) and continuous low-tier excess suppression (zero hardcoded latency thresholds); keep 8 channels / 66 keys and GPT soft_caps=30 / CC=50."
 }

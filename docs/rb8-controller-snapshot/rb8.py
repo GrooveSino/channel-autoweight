@@ -169,13 +169,150 @@ def matched(rows,ids,min_n):
    for cid,v in speeds.items():ratios[cid]['e2e_tps'].append(v/bs)
  return {cid:{'quality':statistics.mean(ratios[cid]['matched_e2e']) if ratios[cid]['matched_e2e'] else None,'components':{k:statistics.mean(v) for k,v in ratios[cid].items() if v},'n':ns[cid],'cells':len(ratios[cid]['matched_e2e'])} for cid in ids}
 
+def robust_stats(vals,min_scale=0.15):
+ med=statistics.median(vals)
+ mad=statistics.median(abs(x-med) for x in vals)
+ iqr=(percentile(vals,0.75)-percentile(vals,0.25)) if len(vals)>=4 else 0.0
+ return med,max(1.4826*mad,0.25*iqr,min_scale)
+
+def gmm3_1d(xs,ws=None,max_iter=60,tol=1e-5,min_var=0.04):
+ n=len(xs)
+ if n<30:return None
+ if ws is None:ws=[1.0]*n
+ wsum=sum(ws)
+ if wsum<=0:return None
+ q15,q50,q85=percentile(xs,0.15),percentile(xs,0.50),percentile(xs,0.85)
+ if q85-q15<1e-6:return None
+ mu=[q15,q50,q85]
+ mean_x=sum(w*x for w,x in zip(ws,xs))/wsum
+ pool_var=sum(w*((x-mean_x)**2) for w,x in zip(ws,xs))/wsum
+ var=[max(pool_var*0.25,min_var)]*3
+ pi=[1.0/3.0]*3
+ prev_ll=None;resp=[[0.0,0.0,0.0] for _ in range(n)];LOG2PI=math.log(2.0*math.pi)
+ for _ in range(max_iter):
+  ll=0.0
+  for i,x in enumerate(xs):
+   lws=[math.log(max(pi[k],1e-9))-0.5*(LOG2PI+math.log(var[k])+((x-mu[k])**2)/var[k]) for k in range(3)]
+   m=max(lws);exps=[math.exp(lw-m) for lw in lws];s=sum(exps)
+   ll+=ws[i]*(m+math.log(s));resp[i]=[e/s for e in exps]
+  nk=[sum(ws[i]*resp[i][k] for i in range(n)) for k in range(3)]
+  for k in range(3):
+   if nk[k]<1e-6:continue
+   pi[k]=max(nk[k]/wsum,1e-3)
+   mu[k]=sum(ws[i]*resp[i][k]*xs[i] for i in range(n))/nk[k]
+   var[k]=max(sum(ws[i]*resp[i][k]*((xs[i]-mu[k])**2) for i in range(n))/nk[k],min_var)
+  sp=sum(pi);pi=[p/sp for p in pi]
+  if prev_ll is not None and abs(ll-prev_ll)<tol*max(1.0,abs(ll)):break
+  prev_ll=ll
+ order=sorted(range(3),key=lambda k:mu[k])
+ mu=[mu[k] for k in order];var=[var[k] for k in order];pi=[pi[k] for k in order]
+ resp=[[r[order[0]],r[order[1]],r[order[2]]] for r in resp]
+ def log_w(x,k):return math.log(max(pi[k],1e-9))-0.5*(LOG2PI+math.log(var[k])+((x-mu[k])**2)/var[k])
+ def boundary(k0,k1):
+  lo,hi=mu[k0],mu[k1]
+  if hi-lo<1e-6:return round((lo+hi)/2.0,4)
+  for _ in range(32):
+   mid=(lo+hi)/2.0
+   if log_w(mid,k1)-log_w(mid,k0)>=0:hi=mid
+   else:lo=mid
+  return round((lo+hi)/2.0,4)
+ return {'mu':[round(m,4) for m in mu],'var':[round(v,4) for v in var],'pi':[round(p,4) for p in pi],'boundaries':[boundary(0,1),boundary(1,2)],'resp':resp}
+
+def dynamic_tiers(rows,ids,policy):
+ cfg=policy.get('dynamic_tiers',{})
+ empty_ch=lambda:{cid:{'n':0,'high':None,'mid':None,'low':None,'tier_score':None,'tier_ratio':None,'excess_low':0.0,'z_low':0.0,'suppression_mult':1.0} for cid in ids}
+ if not cfg.get('enabled',False):
+  return {'status':'disabled','pool_n':0,'pool_summary':{'status':'disabled','pool_n':0},'channels':empty_ch()}
+ min_pool=int(cfg.get('min_pool_n',30));min_ch=int(cfg.get('min_channel_n',20));min_st=int(cfg.get('min_stratum_n',10))
+ min_sc=float(cfg.get('min_log_scale',0.15));w_t=float(cfg.get('ttft_weight',0.55));w_e=float(cfg.get('e2e_weight',0.45))
+ clip_lo,clip_hi=cfg.get('score_clip',[-4.0,6.0])
+ ok=[r for r in rows if r['channel_id'] in ids and r['class']=='success' and finite(r.get('use_time')) and r['use_time']>=0]
+ if len(ok)<min_pool:
+  return {'status':'abstain_small_pool','pool_n':len(ok),'pool_summary':{'status':'abstain_small_pool','pool_n':len(ok)},'channels':empty_ch()}
+ by_mc,by_c,all_e={},{},[];by_mt,all_t={},[];ch_counts={}
+ for r in ok:
+  ch_counts[r['channel_id']]=ch_counts.get(r['channel_id'],0)+1
+  xe=math.log1p(max(0.0,float(r['use_time'])))
+  cb=int(math.log2(max(1.0,r['ct']/50.0))) if r['ct']>=50 else 0
+  by_mc.setdefault((r['model_name'],cb),[]).append(xe);by_c.setdefault(cb,[]).append(xe);all_e.append(xe)
+  if finite(r.get('ttft')) and r['ttft']>0:
+   xt=math.log1p(float(r['ttft']));by_mt.setdefault(r['model_name'],[]).append(xt);all_t.append(xt)
+ mc_stats={k:robust_stats(v,min_sc) for k,v in by_mc.items() if len(v)>=min_st}
+ c_stats={k:robust_stats(v,min_sc) for k,v in by_c.items() if len(v)>=min_st}
+ e_pool=robust_stats(all_e,min_sc)
+ mt_stats={k:robust_stats(v,min_sc) for k,v in by_mt.items() if len(v)>=min_st}
+ t_pool=robust_stats(all_t,min_sc) if len(all_t)>=min_st else None
+ scores,ws=[],[]
+ balanced=bool(cfg.get('channel_balanced_fit',True))
+ avg_n=len(ok)/max(1,len(ch_counts))
+ for r in ok:
+  xe=math.log1p(max(0.0,float(r['use_time'])))
+  cb=int(math.log2(max(1.0,r['ct']/50.0))) if r['ct']>=50 else 0
+  med_e,sc_e=mc_stats.get((r['model_name'],cb)) or c_stats.get(cb) or e_pool
+  ze=(xe-med_e)/sc_e
+  if finite(r.get('ttft')) and r['ttft']>0 and t_pool is not None:
+   xt=math.log1p(float(r['ttft']))
+   med_t,sc_t=mt_stats.get(r['model_name']) or t_pool
+   zt=(xt-med_t)/sc_t
+   s=(w_t*zt+w_e*ze)/(w_t+w_e)
+  else:
+   s=ze
+  scores.append(max(clip_lo,min(clip_hi,s)))
+  ws.append(avg_n/ch_counts[r['channel_id']] if (balanced and ch_counts[r['channel_id']]>=min_ch) else 1.0)
+ fit=gmm3_1d(scores,ws=ws,max_iter=int(cfg.get('gmm_max_iter',60)),tol=float(cfg.get('gmm_tol',1e-5)),min_var=float(cfg.get('gmm_min_var',0.04)))
+ if not fit:
+  return {'status':'abstain_degenerate','pool_n':len(ok),'pool_summary':{'status':'abstain_degenerate','pool_n':len(ok)},'channels':empty_ch()}
+ resp=fit['resp'];ch={}
+ for cid in ids:
+  idxs=[i for i,r in enumerate(ok) if r['channel_id']==cid];n_c=len(idxs)
+  if n_c==0:
+   ch[cid]={'n':0,'high':None,'mid':None,'low':None,'tier_score':None,'tier_ratio':None,'excess_low':0.0,'z_low':0.0,'suppression_mult':1.0}
+   continue
+  ph=sum(resp[i][0] for i in idxs)/n_c;pm=sum(resp[i][1] for i in idxs)/n_c;pl=sum(resp[i][2] for i in idxs)/n_c
+  ch[cid]={'n':n_c,'high':round(ph,4),'mid':round(pm,4),'low':round(pl,4),'tier_score':round(ph+0.5*pm,4),'tier_ratio':None,'excess_low':0.0,'z_low':0.0,'suppression_mult':1.0}
+ eligible=[cid for cid in ids if ch[cid]['n']>=min_ch]
+ ref_low=None;best_low=None
+ if len(eligible)>=2:
+  lows=sorted(ch[cid]['low'] for cid in eligible)
+  ref_low=statistics.median(lows);best_low=lows[0]
+  best_score=max(ch[cid]['tier_score'] for cid in eligible)
+  sup_k=float(cfg.get('suppression_k',5.0));sup_min=float(cfg.get('suppression_min_mult',0.2))
+  z_center=float(cfg.get('suppression_z_center',2.0));z_slope=float(cfg.get('suppression_z_slope',1.5))
+  for cid in eligible:
+   pl=ch[cid]['low'];n_c=ch[cid]['n']
+   excess=max(0.0,pl-ref_low);gap_best=max(0.0,pl-best_low)
+   se=math.sqrt(max(ref_low*(1.0-ref_low),0.02)/n_c)
+   z_low=excess/se if se>0 else 0.0
+   sig=1.0/(1.0+math.exp(-z_slope*(z_low-z_center))) if excess>0 else 0.0
+   rel_excess=excess/max(1.0-ref_low,0.25);rel_gap=gap_best/max(1.0-best_low,0.25)
+   mult=max(sup_min,math.exp(-sup_k*sig*(0.6*rel_excess+0.4*rel_gap)))
+   ch[cid]['excess_low']=round(excess,4);ch[cid]['z_low']=round(z_low,2)
+   ch[cid]['tier_ratio']=round(ch[cid]['tier_score']/best_score,4) if best_score>0 else None
+   ch[cid]['suppression_mult']=round(mult,4)
+ tier_ttft=[[],[],[]];tier_e2e=[[],[],[]]
+ for i,r in enumerate(ok):
+  t=max(range(3),key=lambda k:resp[i][k])
+  tier_e2e[t].append(r['use_time'])
+  if finite(r.get('ttft')) and r['ttft']>0:tier_ttft[t].append(r['ttft'])
+ pool_summary={
+  'status':'active','pool_n':len(ok),'ttft_n':len(all_t),'gmm_mu':fit['mu'],'gmm_pi':fit['pi'],
+  'score_boundaries':fit['boundaries'],'ref_low':round(ref_low,4) if ref_low is not None else None,
+  'best_low':round(best_low,4) if best_low is not None else None,
+  'tier_ttft_median_s':[round(statistics.median(v),2) if v else None for v in tier_ttft],
+  'tier_e2e_median_s':[round(statistics.median(v),2) if v else None for v in tier_e2e],
+ }
+ return {'status':'active','pool_n':len(ok),'pool_summary':pool_summary,'channels':ch}
+
 def independent(ms,rows,current,policy,cutoff):
  target=dict(current);review={}
  for profile,ids in policy['profiles'].items():
   mm=matched(rows,ids,policy['min_common_stratum_n'])
+  dt_res=dynamic_tiers(rows,ids,policy)
   for cid in ids:
-   m=ms[cid];components=mm[cid]['components'];reasons=[];old=current[cid]
-   q=None;raw=None;final=old
+   m=ms[cid];components=dict(mm[cid]['components']);tc=dt_res['channels'][cid];reasons=[];old=current[cid]
+   if tc.get('tier_ratio') is not None and 'tier_quality' in policy['components']:
+    components['tier_quality']=tc['tier_ratio']
+   q=None;raw=None;final=old;q0_raw=None;q0_sup=None
    # GPT: Groove 2026-12-19 06:10 CST (pt117u) requires every enabled GPT channel with valid
    # window traffic to participate. Token-diversity/concentration (tokens>=3, top_share<=0.5) is
    # recorded as observation only for GPT and no longer holds it. CC keeps the diversity gate.
@@ -184,11 +321,14 @@ def independent(ms,rows,current,policy,cutoff):
    concentrated=not (m['tokens']>=3 and m['top_share'] is not None and m['top_share']<=0.5)
    diversity_ok=(profile=='GPT') or not concentrated
    if m['success_n']>=policy['min_real_success'] and diversity_ok and len(components)>=2 and mm[cid]['n']>=20:
-    weights=policy['components'];q0=sum(weights[k]*v for k,v in components.items())/sum(weights[k] for k in components)
+    weights=policy['components'];q0_raw=sum(weights[k]*v for k,v in components.items())/sum(weights[k] for k in components)
+    mult=tc['suppression_mult'];q0_sup=q0_raw*mult
     conf=m['success_n']/(m['success_n']+policy['confidence_k'])
     # Fixed shrinkage toward previous normalized weight; no within-round min/max stretching.
-    q=normalized(conf*q0+(1-conf)*old/50);raw=mapped(q)
+    q=normalized(conf*q0_sup+(1-conf)*old/50);raw=mapped(q)
     step=policy['max_performance_step'];final=max(old-step,min(old+step,raw));reasons.append('observational descriptive evidence, not causal algorithm score')
+    if mult<0.99:
+     reasons.append(f"dynamic low-tier suppression x{mult:.3f} (low={tc['low']*100:.1f}%, excess={tc['excess_low']*100:.1f}%, z={tc['z_low']:.2f})")
     if profile=='GPT' and concentrated:reasons.append('token concentration observed (observational only; does not hold GPT per 2026-12-19 pt117u)')
    else:reasons.append('sparse/confounded/missing matched data: hold')
    f=policy['fault'];severe=m['recent_faults']>=f['recent_min_count'] or (m['fault_den']>=f['severe_min_n'] and m['faults']>=f['severe_min_count'] and m['fault_rate']>=f['severe_rate'])
@@ -203,7 +343,13 @@ def independent(ms,rows,current,policy,cutoff):
    # The special pair/baseline rise lock was revoked 2026-11-26 (pt79u).
    # Unknown-alone increase block was revoked 2026-11-26 (pt80u).
    target[cid]=final
-   review[cid]={'profile':profile,'independent_normalized_reference':q,'independent_mapping':raw,'components':components,'matched':mm[cid],'final_target':final,'reasons':reasons}
+   review[cid]={
+    'profile':profile,'independent_normalized_reference':q,'independent_mapping':raw,'components':components,'matched':mm[cid],
+    'tier_shares':{'n':tc['n'],'high':tc['high'],'mid':tc['mid'],'low':tc['low'],'tier_score':tc['tier_score'],'tier_ratio':tc['tier_ratio']},
+    'low_tier_suppression':{'excess_low':tc['excess_low'],'z_low':tc['z_low'],'suppression_mult':tc['suppression_mult'],'q0_before_suppression':round(q0_raw,4) if q0_raw is not None else None,'q0_after_suppression':round(q0_sup,4) if q0_sup is not None else None},
+    'pool_tier_boundaries':dt_res['pool_summary'],
+    'final_target':final,'reasons':reasons,
+   }
  return target,review
 
 def krl_windows(rows,cutoff,source,prior=None):
@@ -245,15 +391,33 @@ def build_tx(before,target):
   if line.startswith('UPDATE '):assert line.startswith('UPDATE channels SET weight=') or line.startswith('UPDATE abilities SET weight=')
  return after,sql,rollback
 
-def table(before,after,ms,profiles):
+def table(before,after,ms,profiles,review=None):
  old={c['id']:c for c in before['channels']};new={c['id']:c['weight'] for c in after['channels']};lines=[]
  def val(v):return '缺测' if v is None else f'{v:.2f}'
+ def pct_s(v):return '缺测' if v is None else f'{v*100:.1f}%'
  for name,ids in profiles.items():
   lines += ['## '+name,'|编号及实际渠道名|旧→新权重|首字p50/p90(s)与n|端到端耗时p50/p90(s)|平均端到端token/s与n|错误/总请求(率)|','|---|---|---|---|---|---|']
   for cid in ids:
    m=ms[cid];rate=100*m['error']/m['n'] if m['n'] else None
    sol_txt=f"gpt-6.2-sol {val(m.get('sol62_tps_mean'))}; n={m.get('sol62_tps_n',0)}"
    lines.append(f"|#{cid} {old[cid]['name']}|{old[cid]['weight']}→{new[cid]}|{val(m['ttft_p50'])}/{val(m['ttft_p90'])}; n={m['ttft_n']}|{val(m['e2e_p50'])}/{val(m['e2e_p90'])}|{val(m['tps_mean'])}; n={m['tps_n']}；{sol_txt}|{m['error']}/{m['n']} ({val(rate)}%)|"+(' 小样本' if m['n']<30 else ''))
+ if review:
+  lines += ['','### 动态号池质量分层（3分量 GMM-EM 软占比，无写死阈值）']
+  for name,ids in profiles.items():
+   ps=review[ids[0]].get('pool_tier_boundaries',{}) if ids and ids[0] in review else {}
+   if ps.get('status')=='active':
+    tt_m='/'.join(val(x) for x in ps.get('tier_ttft_median_s',[]))
+    ee_m='/'.join(val(x) for x in ps.get('tier_e2e_median_s',[]))
+    lines.append(f"- **{name} 池**（n={ps['pool_n']}，低质量基准中位 {pct_s(ps.get('ref_low'))}，当窗高/中/低中位参考：TTFT {tt_m}s，E2E {ee_m}s）：")
+    for cid in ids:
+     rv=review.get(cid,{});ts=rv.get('tier_shares',{});ls=rv.get('low_tier_suppression',{})
+     if ts.get('n',0)>0:
+      sup_txt=f"，超额低质量 +{ls['excess_low']*100:.1f}% (z={ls['z_low']:.2f})，压制×{ls['suppression_mult']:.3f}" if ls.get('suppression_mult',1.0)<0.99 else "，无低质量压制"
+      lines.append(f"  - #{cid} {old[cid]['name']}（n={ts['n']}）：高 {pct_s(ts['high'])} / 中 {pct_s(ts['mid'])} / 低 {pct_s(ts['low'])}{sup_txt}")
+     else:
+      lines.append(f"  - #{cid} {old[cid]['name']}（n=0）：缺测")
+   else:
+    lines.append(f"- **{name} 池**：{ps.get('status','unavailable')}（n={ps.get('pool_n',0)}，跳过动态分层压制）")
  return '\n'.join(lines)+'\n'
 
 def verify_install():
@@ -332,7 +496,7 @@ def main():
  if actual!=expected:
   if not (HOME/'UNCERTAIN.json').exists():save(HOME/'UNCERTAIN.json',{'run':str(folder),'state':'readback-mismatch'})
   raise RuntimeError('readback mismatch; no automatic retry or rollback')
- report=table(before,actual,ms,policy['profiles']);save(folder/'tables.md',report)
+ report=table(before,actual,ms,policy['profiles'],review);save(folder/'tables.md',report)
  result={'state':'verified','mode':'run' if a.apply else 'check-only','applied':applied,'started':started,'finished':now(),'authorized_by':['pt70u'],'main_sha':policy['main_sha'],'manifest_sha256':digest(ROOT/'manifest.json'),'window_start':dt.datetime.fromtimestamp(data['cutoff']-3600,ZONE).isoformat(),'window_end':dt.datetime.fromtimestamp(data['cutoff'],ZONE).isoformat(),'algorithm_window':'same last1h, eligible events unavailable; all abstain','krl_source_window_count':len(ks['consumed_windows']),'krl_total_window_count':len(krl_eval['consumed_windows']),'targets':target if a.apply else current,'channel_changes':changed if a.apply else 0,'ability_changes':achanged if a.apply else 0,'only_weight_changed':True,'cache_effect_verified':False,'krl_held':(target[26]==current[26]) if (26 in target and 26 in current) else None,'krl_weight_policy':'same_independent_layer_as_other_gpt','run_dir':str(folder)}
  save(folder/'result.json',result)
  if a.apply:

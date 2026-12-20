@@ -331,4 +331,66 @@ class RB8Tests(unittest.TestCase):
   for cid in (2,23,73,108): self.assertEqual(capped[cid],30)
   for cid in (67,68,72,106): self.assertEqual(capped[cid],raw[cid])
 
+ def test_dynamic_tiers_gmm_bimodal_suppression_and_scale_invariance(self):
+  # Healthy channels (#2, #23, #108) have fast consistent accounts; #73 has 35% garbage accounts (high TTFT + high E2E).
+  def make_pool(scale=1.0):
+   rows=[]
+   for i in range(120):
+    # Healthy channels: fast with modest natural spread
+    for cid,base_e,base_t in [(2,6.0,2.5),(23,7.0,3.0),(108,6.5,2.8)]:
+     jit=1.0+0.15*((i%5)-2)
+     r=self.row(cid,i,base_e*jit*scale);r['ttft']=base_t*jit*scale;r['ct']=500;rows.append(r)
+    # #73: 65% good accounts (even slightly faster TPS) + 35% garbage accounts (5x TTFT & 4.5x E2E)
+    if i%20<7:
+     r=self.row(73,i,30.0*scale);r['ttft']=28.0*scale;r['ct']=500
+    else:
+     r=self.row(73,i,6.0*scale);r['ttft']=2.5*scale;r['ct']=500
+    rows.append(r)
+   return rows
+
+  rows1=make_pool(1.0)
+  dt1=rb8.dynamic_tiers(rows1,[2,23,73,108],self.p)
+  self.assertEqual(dt1['status'],'active')
+  # #73 must have clearly highest low-tier share and strong suppression; healthy channels stay unsuppressed.
+  self.assertGreater(dt1['channels'][73]['low'],0.25)
+  for cid in (2,23,108):
+   self.assertLess(dt1['channels'][cid]['low'],dt1['channels'][73]['low']-0.15)
+   self.assertGreaterEqual(dt1['channels'][cid]['suppression_mult'],0.95)
+  self.assertLess(dt1['channels'][73]['suppression_mult'],0.65)
+
+  # Scale invariance (no hardcoded second thresholds): multiplying ALL latencies by 3x must produce nearly identical tier shares and suppression!
+  rows3=make_pool(3.0)
+  dt3=rb8.dynamic_tiers(rows3,[2,23,73,108],self.p)
+  self.assertEqual(dt3['status'],'active')
+  self.assertAlmostEqual(dt1['channels'][73]['low'],dt3['channels'][73]['low'],delta=0.04)
+  self.assertAlmostEqual(dt1['channels'][73]['suppression_mult'],dt3['channels'][73]['suppression_mult'],delta=0.06)
+
+  # End-to-end independent(): #73 weight must drop significantly below healthy channels even when all start at 30.
+  current={cid:30 for cid in self.p['ids']}
+  ms1=rb8.metrics(rows1,10001,self.p['ids'])
+  t1,rv1=rb8.independent(ms1,rows1,current,self.p,10001)
+  self.assertLess(t1[73],30)
+  self.assertLess(t1[73],t1[2])
+  self.assertTrue(any('dynamic low-tier suppression' in x for x in rv1[73]['reasons']))
+  self.assertIn('tier_shares',rv1[73]);self.assertIn('low_tier_suppression',rv1[73]);self.assertIn('pool_tier_boundaries',rv1[73])
+
+  # Small pool protection: <30 requests abstains cleanly without fabricating tiers.
+  small_rows=rows1[:20]
+  dts=rb8.dynamic_tiers(small_rows,[2,23,73,108],self.p)
+  self.assertEqual(dts['status'],'abstain_small_pool')
+  for cid in (2,23,73,108):
+   self.assertEqual(dts['channels'][cid]['suppression_mult'],1.0)
+   self.assertIsNone(dts['channels'][cid]['low'])
+
+  # Table output with review still preserves exact 6-column markdown tables (7 pipes per table line).
+  b=json.loads(rb8.w.BASE.read_text());b['database_identity']={'database':'newapi','system_identifier':rb8.w.EXPECTED_SYSTEM_IDENTIFIER}
+  for c in b['channels']:c['models']='fixture'
+  b=rb8.w.canon(b);after,_,_=rb8.build_tx(b,t1)
+  txt=rb8.table(b,after,ms1,self.p['profiles'],rv1)
+  for line in txt.splitlines():
+   if line.startswith('|'):self.assertEqual(line.count('|'),7)
+  self.assertIn('动态号池质量分层',txt)
+  self.assertIn('#73 [HL]-GPT-0.13',txt)
+
 if __name__=='__main__':unittest.main()
+

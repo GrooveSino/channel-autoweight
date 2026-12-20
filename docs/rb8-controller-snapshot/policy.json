@@ -5,7 +5,8 @@
     "pt68u",
     "pt69u",
     "pt79u",
-    "pt80u"
+    "pt80u",
+    "pt119u"
   ],
   "main_sha": "88e0646ff79d8b99e27164c6ae6267aa505a234b",
   "ids": [
@@ -44,9 +45,10 @@
   "min_latency_n": 20,
   "confidence_k": 50,
   "components": {
-    "ttft": 0.25,
-    "matched_e2e": 0.25,
-    "e2e_tps": 0.5
+    "ttft": 0.2,
+    "matched_e2e": 0.2,
+    "e2e_tps": 0.35,
+    "tier_quality": 0.25
   },
   "min_common_stratum_n": 5,
   "max_performance_step": 6,
@@ -141,5 +143,29 @@
       106
     ],
     "note": "Groove paused #26 [KRL]-GPT-0.15 (status=2) and set other GPT channels (#2/#23/#73/#108) operator soft_caps to 30; #26 removed from auto-weight scope (9->8 channels, 74->66 keys) without modifying #26; CC channels stay at 50."
+  },
+  "dynamic_tiers": {
+    "enabled": true,
+    "authorized_by": "pt119u",
+    "authorized_at": "2026-12-20T18:00:00+08:00",
+    "min_pool_n": 30,
+    "min_channel_n": 20,
+    "min_stratum_n": 10,
+    "ttft_weight": 0.55,
+    "e2e_weight": 0.45,
+    "score_clip": [
+      -4,
+      6
+    ],
+    "min_log_scale": 0.15,
+    "gmm_max_iter": 60,
+    "gmm_tol": 0.00001,
+    "gmm_min_var": 0.04,
+    "channel_balanced_fit": true,
+    "suppression_k": 5,
+    "suppression_min_mult": 0.2,
+    "suppression_z_center": 2,
+    "suppression_z_slope": 1.5,
+    "note": "Zero hardcoded latency thresholds. Per-profile robust log1p standardization by (model, ct_bucket) + channel-balanced 3-component 1D GMM-EM soft posterior tiering (High/Mid/Low), plus continuous statistical low-tier excess suppression."
   }
 }

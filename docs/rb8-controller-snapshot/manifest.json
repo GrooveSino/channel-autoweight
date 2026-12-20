@@ -3,18 +3,18 @@
   "local_branch": "rb8/main-v2-20261125",
   "source_repo": "https://github.com/GrooveSino/channel-autoweight",
   "sha256": {
-    "/workspace/ops/rb8-v2-20261125/rb8.py": "ddc94efe7aa24a0239415831f46dc9dadba0627c4d771b3e458e212e273ba87f",
-    "/workspace/ops/rb8-v2-20261125/policy.json": "42d3a943d7abe80132bd7db33c96002cd36a762e4b383bb951bdd6b37b9873c7",
-    "/workspace/ops/rb8-v2-20261125/weight_sql.py": "f5777b7802602dcea078e9f2aa6750c0226c49e2fdb78250e1954a139420376a",
+    "/workspace/ops/rb8-v2-20261125/rb8.py": "7a4c7a88f6509191c06f31419cc61c914d72b4ddf8699dbb12b25ca7b619f10f",
+    "/workspace/ops/rb8-v2-20261125/policy.json": "f9be8b1276075580288a8678472c4f1782b2633592e5352ce90936b7e26855d8",
+    "/workspace/ops/rb8-v2-20261125/weight_sql.py": "c3a972435a108bb5a92a292c72969766e020ae6fbb87e67f2152b301ca6b7254",
     "/workspace/ops/rb8-v2-20261125/awfirstpass": "516e9794c4535882953eceb7526704e438855bb4d0ab7e6d30341dfe4fda3957",
-    "/workspace/ops/rb8-v2-20261125/test_rb8.py": "821e5257a3250a7a8b68b9cf529f291c871661e38af77cc7985264352864ed87",
-    "/workspace/ops/rb8-v2-20261125/test_weight_sql.py": "eaed2c8077343541892d5f1d3edb8edc37f78b4e8d3090da062df1dcb4b4dbb3",
+    "/workspace/ops/rb8-v2-20261125/test_rb8.py": "a234bd05f647f20911e14ae5519d91b76aea6547ee13672f6a9e2e5bd23a259d",
+    "/workspace/ops/rb8-v2-20261125/test_weight_sql.py": "be2350e876b07105c2c613c1113671312ca8294e4efdbc9538d40edf201951da",
     "/workspace/rb8-main-v2-20261125/firstpass/policy.go": "2ab5c6bedc646bc6f3d8cc1980d2e5e1cec1be28a77f016a9db68ecda31279b2",
     "/workspace/rb8-main-v2-20261125/firstpass/strength.go": "5e66d456f0a9c6efc71e143584655803f3553b7da6bd2a610cb5b430ad6d85d7",
     "/workspace/rb8-main-v2-20261125/firstpass/production_scale_test.go": "f3f6876f248687d502417910e4d3e2f2442f597835b9bdccad861d2b8360f01d",
     "/workspace/rb8-main-v2-20261125/cmd/awfirstpass/main.go": "666c4ac1c962dc413e4d54343ed2ffd71fcce109a0a67b2b984a3bad0ab2dc7f",
-    "/workspace/reports/ops/channel-autoweight-go/config.json": "d77ee51d2a69ccaec54da8404b11894491c25654e1a6040e3a62fdd56b0afe7a",
+    "/workspace/reports/ops/channel-autoweight-go/config.json": "34da9dc3f81fdb11870d80dfe51b62c5c1d787e52d156d3124df9efe00e789a6",
     "/workspace/reports/ops/channel-autoweight-claude/config.json": "cf15d93b4d129d1f8e9a2c462927b6ea09c3e06d73c590b85892267cba43b512",
-    "/workspace/ops/channel-weight-only/authorization/20261219-1938+0800-live66-fiberstate-drop26-krl015-ability-keys.json": "cb99477a3406397c25a6ebb9008511d73d3581668c858299e399e49d46787a23"
+    "/workspace/ops/channel-weight-only/authorization/20261220-1555+0800-live74-fiberstate55432-readd26-gptcap25-ability-keys.json": "bf8b9a9c0d40c337ffc6c75d03612c1398bc1c0d669ff942c94cc8e755bcf167"
   }
 }

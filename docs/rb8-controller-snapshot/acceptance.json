@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "manifest_sha256": "b2efc596d3a5e1d5bb303954c252b8bcb62ba72db15051c8f3bb7e9ce619bdcd",
+  "manifest_sha256": "4324768db0898676c9fd6c4974b9ba3103ca20d164a3d520350da4bbbc4c9803",
   "checks": [
     "controller Python 11 tests (74-key live allowlist: 8 active channels on fiberstate-reverix native PG17 newapi; removes draining #101 [HL]-GPT-0.16 at weight=0; keeps #26 [KRL]-GPT-0.15 with 8 enabled abilities; #2 SWBS gpt-6.1-terra and #2/#23/#26/#73 gpt-6.3-astra included; validate allows [HL]-GPT-0.13 default gpt-6.1-terra enabled=False)",
     "isolated PostgreSQL17 weight_sql builder 0/50 apply+rollback, drift rejection, ability insertion rejection, production_access false",
@@ -9,7 +9,7 @@
     "policy components e2e_tps 0.50, ttft 0.25, matched_e2e 0.25",
     "report rate column also shows gpt-6.2-sol TPS for the same monitoring window"
   ],
-  "python_tests": "test_rb8.py 14 ok",
+  "python_tests": "test_rb8.py 15 ok; test_weight_sql.py isolated PG17 ok",
   "postgres_tests": {
     "passed": true,
     "tests": [
@@ -114,5 +114,12 @@
     "previous_manifest_sha256": "443441439192adc767aad9d7528879b4bfb1ddcf98abc87e237645be8f8c257c",
     "production_write": false,
     "preflight": "read-only --preflight could not complete: default endpoint refused newapi connections; substituted live_snap (round-readonly-20261220-1030-55432) == STATE snapshot check"
+  },
+  "switch_55432_gpt_cap25_20261220": {
+    "at": "2026-12-20T15:54:39.092621+08:00",
+    "authorized_in": "🫀主站总领",
+    "endpoint": "fiberstate-reverix /var/run/postgresql-personal:55432 newapi",
+    "scope": "9 channels / 74 abilities (#26 [KRL]-GPT-0.15 re-added, cap 50; #2/#23/#73/#108 cap <=25; CC #67/#68/#72/#106 cap 50)",
+    "manifest_sha256": "4324768db0898676c9fd6c4974b9ba3103ca20d164a3d520350da4bbbc4c9803"
   }
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evidence-only 8/66 weight controller. The second algorithm may honestly abstain.
+"""Evidence-only 9/74 weight controller. The second algorithm may honestly abstain.
 No probing, application config edits, priority/status writes, or scheduling API.
 """
 import argparse,copy,datetime as dt,fcntl,hashlib,json,math,os,statistics,subprocess,sys,tempfile
@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parent
 HOME=Path('/workspace/ops/channel-weight-only')
 KRL=Path('/workspace/ops/krl26-gradual-recovery-20261124/STATE.json')
 CONFIGS=[Path('/workspace/reports/ops')/d/'config.json' for d in ['channel-autoweight-go','channel-autoweight-claude']]
-SSH=['ssh','-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o','ConnectTimeout=15','fiberstate-reverix','sudo','-n','-u','postgres','psql','-X','-qAt','-d','newapi','-v','ON_ERROR_STOP=1']
+SSH=['ssh','-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o','ConnectTimeout=15','fiberstate-reverix','sudo','-n','-u','postgres','psql','-X','-qAt','-h','/var/run/postgresql-personal','-p','55432','-d','newapi','-v','ON_ERROR_STOP=1']
 ZONE=dt.timezone(dt.timedelta(hours=8))
 def now():return dt.datetime.now(ZONE).isoformat()
 def digest(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
@@ -231,7 +231,7 @@ def apply_caps(target,configs,cutoff):
 
 def build_tx(before,target):
  rounds=[]
- for ids in [[2,23,73,108],[67,68,72,106]]:
+ for ids in [[2,23,26,73,108],[67,68,72,106]]:
   old={str(c['id']):c['weight'] for c in before['channels'] if c['id'] in ids}
   rounds.append({'old':old,'dry_run':True,'applied':False,'system_target':{str(i):target[i] for i in ids}})
  w.validate(before,rounds)
@@ -295,11 +295,11 @@ def main():
  except (RuntimeError,ValueError,OSError) as e:
   record_export_failure(folder,'run' if a.apply else 'check-only',started,e);raise
  save(folder/'export.json',data)
- before=w.canon(data['snapshot']);assert len(before['channels'])==8 and len(before['abilities'])==66
+ before=w.canon(data['snapshot']);assert len(before['channels'])==9 and len(before['abilities'])==74
  schema=data['schema'];assert schema['custom_triggers']==0 and len(schema['weights'])==2 and all(v['type']=='int8' for v in schema['weights'])
  current={c['id']:c['weight'] for c in before['channels']}
  # Old KRL STATE last_verified_weight is frozen historical (that file is no longer written).
- # Manual drift for all 8 scoped channels is caught by the controller snapshot.
+ # Manual drift for all 9 scoped channels is caught by the controller snapshot.
  controller=ROOT/'STATE.json'
  if controller.exists():
   prior=json.loads(controller.read_text());assert prior['snapshot']==before,'manual/config/key drift: stop'

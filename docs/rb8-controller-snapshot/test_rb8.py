@@ -105,7 +105,7 @@ class RB8Tests(unittest.TestCase):
   for c in b['channels']:c['models']='fixture'
   b=rb8.w.canon(b);target={c['id']:50 for c in b['channels']};target[2]=30
   after,sql,rollback=rb8.build_tx(b,target)
-  self.assertNotIn('SET priority',sql);self.assertNotIn('SET status',sql);self.assertNotIn('SET enabled',sql);self.assertEqual(len(after['abilities']),66);self.assertEqual(len(after['abilities']),len(b['abilities']))
+  self.assertNotIn('SET priority',sql);self.assertNotIn('SET status',sql);self.assertNotIn('SET enabled',sql);self.assertEqual(len(after['abilities']),74);self.assertEqual(len(after['abilities']),len(b['abilities']))
   for name in ['nan','extra','missing','disabled']:
    bad=copy.deepcopy(b);t=dict(target)
    if name=='nan':t[2]=math.nan
@@ -117,12 +117,12 @@ class RB8Tests(unittest.TestCase):
   for line in txt.splitlines():
    if line.startswith('|'):self.assertEqual(line.count('|'),7)
 
- def test_allowlist_66_drop26_drop101_and_authorized_disable_exception(self):
+ def test_allowlist_74_readd26_drop101_and_authorized_disable_exception(self):
   b=json.loads(rb8.w.BASE.read_text());b['database_identity']={'database':'newapi','system_identifier':rb8.w.EXPECTED_SYSTEM_IDENTIFIER}
   for c in b['channels']:c['models']='fixture'
   b=rb8.w.canon(b)
   names={c['id']:c['name'] for c in b['channels']}
-  self.assertEqual(len(b['abilities']),66)
+  self.assertEqual(len(b['abilities']),74)
   self.assertFalse(any(a['model'] in ('gpt-5.6-sol','gpt-5.6-terra') for a in b['abilities']))
   self.assertEqual(names[2],'[SWBS]-GPT-0.16');self.assertEqual(names[73],'[HL]-GPT-0.13');self.assertEqual(names[23],'[BL]-GPT-0.13')
   self.assertNotIn(32, names)
@@ -139,11 +139,11 @@ class RB8Tests(unittest.TestCase):
   self.assertTrue(any(a['channel_id']==23 and a['group']=='default' and a['model']=='gpt-6.3-astra' and a['enabled'] is True and a['priority']==10 for a in b['abilities']))
   self.assertTrue(any(a['channel_id']==73 and a['group']=='default' and a['model']=='gpt-6.3-astra' and a['enabled'] is True and a['priority']==10 for a in b['abilities']))
   self.assertFalse(any(c['id']==101 for c in b['channels']))
-  self.assertFalse(any(a['channel_id']==26 for a in b['abilities']))
+  self.assertEqual(sum(1 for a in b['abilities'] if a['channel_id']==26 and a['enabled'] is True and a['priority']==10),8)
   self.assertTrue(any(c['id']==106 and c['name']=='[MDKJ]-CC-0.9' for c in b['channels']))
-  self.assertFalse(any(c['id']==26 for c in b['channels']))
-  self.assertNotIn(26,self.p['ids'])
-  self.assertEqual(len(b['channels']),8)
+  self.assertTrue(any(c['id']==26 and c['name']=='[KRL]-GPT-0.15' and c['status']==1 for c in b['channels']))
+  self.assertIn(26,self.p['ids'])
+  self.assertEqual(len(b['channels']),9)
   mdkj_models=('claude-fable-5','claude-fable-5-1','claude-fable-5-2','claude-haiku-4-5','claude-haiku-5-5','claude-opus-4-6','claude-opus-4-7','claude-opus-4-8','claude-opus-5','claude-opus-5-5','claude-sonnet-4-6','claude-sonnet-5','claude-sonnet-5-5')
   for model in mdkj_models:
    self.assertTrue(any(a['channel_id']==106 and a['group']=='default' and a['model']==model and a['enabled'] is True and a['priority']==7 for a in b['abilities']))
@@ -182,16 +182,16 @@ class RB8Tests(unittest.TestCase):
 
  def test_gpt_concentration_participates_cc_diversity_gate_kept(self):
   # Groove 2026-12-19 06:10 CST pt117u: every enabled GPT channel with valid window traffic participates.
-  rows=[self.row(c,i,lat) for c,lat in [(2,8),(23,20),(73,24),(108,14),(67,8),(68,16)] for i in range(80)]
+  rows=[self.row(c,i,lat) for c,lat in [(2,8),(23,20),(26,16),(73,24),(108,14),(67,8),(68,16)] for i in range(80)]
   for r in rows:
-   if r['channel_id'] in (23,73,67,68):r['tok']='dominant' if r['id']%10<8 else 'other'+str(r['id']%2)
+   if r['channel_id'] in (26,73,67,68):r['tok']='dominant' if r['id']%10<8 else 'other'+str(r['id']%2)
    if r['channel_id']==108:r['tok']='a' if r['id']%10<9 else 'b'
   current={cid:40 for cid in self.p['ids']}
   ms=rb8.metrics(rows,10001,self.p['ids'])
-  for cid in (23,73,108):self.assertGreater(ms[cid]['top_share'],0.5)
+  for cid in (26,73,108):self.assertGreater(ms[cid]['top_share'],0.5)
   self.assertEqual(ms[108]['tokens'],2)
   t,rv=rb8.independent(ms,rows,current,self.p,10001)
-  for cid in (23,73,108):
+  for cid in (26,73,108):
    self.assertIsNotNone(rv[cid]['independent_normalized_reference'])
    self.assertTrue(any('token concentration observed' in x for x in rv[cid]['reasons']))
    self.assertLessEqual(abs(t[cid]-current[cid]),self.p['max_performance_step']);self.assertTrue(0<=t[cid]<=50)
@@ -321,5 +321,15 @@ class RB8Tests(unittest.TestCase):
   self.assertIn("record_export_failure(folder,'run' if a.apply else 'check-only',started,e);raise",src)
   # Classification rules and read-only export are unchanged by this guard.
   self.assertIn('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY',rb8.export_sql())
+
+ def test_55432_endpoint_and_non_krl_gpt_cap25(self):
+  self.assertIn('/var/run/postgresql-personal', rb8.SSH)
+  self.assertIn('55432', rb8.SSH)
+  cfg=[json.loads(p.read_text()) for p in rb8.CONFIGS]
+  raw={2:47,23:40,26:48,73:44,108:43,67:46,68:30,72:47,106:48}
+  capped=rb8.apply_caps(dict(raw),cfg,1800000000)
+  for cid in (2,23,73,108): self.assertEqual(capped[cid],25)
+  self.assertEqual(capped[26],48)
+  for cid in (67,68,72,106): self.assertEqual(capped[cid],raw[cid])
 
 if __name__=='__main__':unittest.main()

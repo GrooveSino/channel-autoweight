@@ -9,10 +9,10 @@
     "/workspace/ops/rb8-v2-20261125/weight_sql.py": "d4aaa747bf6e6889fc7f4cf857d924054abe2491fd4a3c5d312e791226b151f7",
     "/workspace/ops/rb8-v2-20261125/test_rb8.py": "df6fc4a16d33b17d4d627b643e5ed94d7456d1a0450564a25ed485fe9b84a69d",
     "/workspace/ops/rb8-v2-20261125/test_weight_sql.py": "78084e019c8add84e932ea53238d7d377d80da26332aac38d2a97494be7b4cfc",
-    "/workspace/reports/ops/channel-autoweight-go/config.json": "382aebd959f65ab633506d61f58a29b1b0f8127531b2bb7b380b46892bb022b8",
+    "/workspace/reports/ops/channel-autoweight-go/config.json": "a924361ff04f803ac77fd679696ab7aaebc7b28114ca9c2c45f5f645327e257b",
     "/workspace/reports/ops/channel-autoweight-claude/config.json": "cf15d93b4d129d1f8e9a2c462927b6ea09c3e06d73c590b85892267cba43b512",
     "/workspace/ops/channel-weight-only/authorization/20261226-2345+0800-live110-fiberstate55432-per-model-ability-keys.json": "078bf10903a415fbccdcb3640285aaefb1ed7e0409b8b71f26bb80198e6c1874"
   },
-  "updated_at": "2026-12-26T23:47:24.875534+08:00",
-  "note": "2026-12-26 pt125u: upgraded RB8 to per-(channel_id, group, model) abilities.weight-only control (13 enabled channels, 110 enabled abilities; channels.weight untouched), per-model pools with dynamic 3-component GMM-EM tiering, single-model blackhole fast-bleed, and non-client_gone upstream empty-reply penalty; merged directly to main."
+  "updated_at": "2026-12-26T23:53:06.449570+08:00",
+  "note": "2026-12-26 pt125u: upgraded RB8 to per-(channel_id, group, model) abilities.weight-only control (13 enabled channels, 110 enabled abilities; channels.weight untouched), per-model pools with dynamic 3-component GMM-EM tiering, single-model blackhole fast-bleed, and non-client_gone upstream empty-reply penalty; merged directly to main. | 2026-12-26 23:52 pt126u: GPT operator soft caps (#2/#23/#73/#108) raised 30->50; fault cap30 unchanged; STATE config_sha256 resynced."
 }

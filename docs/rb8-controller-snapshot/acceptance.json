@@ -17,7 +17,18 @@
     "abilities": 110,
     "cases_passed": 10
   },
-  "manifest_sha256": "f6b7fdbe9312c5efc15feac89647131e6bb9789b82ccc586639f2bb220a1c5c5",
+  "manifest_sha256": "a555474955e7123c5a961795bbfe1ce5676a6f3cc93231f37a6a3efb02e84352",
   "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261226-2345+0800-live110-fiberstate55432-per-model-ability-keys.json",
-  "authorization_sha256": "078bf10903a415fbccdcb3640285aaefb1ed7e0409b8b71f26bb80198e6c1874"
+  "authorization_sha256": "078bf10903a415fbccdcb3640285aaefb1ed7e0409b8b71f26bb80198e6c1874",
+  "gpt_soft_cap_update": {
+    "authorized_by": "pt126u",
+    "at": "2026-12-26T23:52:00+08:00",
+    "gpt_soft_caps": {
+      "2": 50,
+      "23": 50,
+      "73": 50,
+      "108": 50
+    },
+    "fault_cap_weight": 30
+  }
 }

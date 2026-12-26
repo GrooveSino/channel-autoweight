@@ -1,37 +1,66 @@
 {
-  "schema": 1,
+  "schema": 2,
+  "granularity": "per_channel_model",
+  "write_target": "abilities.weight_only",
   "authorized_by": [
     "pt70u",
     "pt68u",
     "pt69u",
     "pt79u",
     "pt80u",
-    "pt119u"
+    "pt119u",
+    "pt125u"
   ],
-  "main_sha": "88e0646ff79d8b99e27164c6ae6267aa505a234b",
+  "main_sha": "main-per-model-20261226",
+  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261226-2345+0800-live110-fiberstate55432-per-model-ability-keys.json",
+  "expected_channels": 13,
+  "expected_abilities": 110,
   "ids": [
     2,
     23,
+    26,
     67,
     68,
     72,
     73,
     106,
-    108
+    113,
+    114,
+    115,
+    116,
+    117
   ],
   "profiles": {
     "GPT": [
       2,
       23,
+      26,
       73,
-      108
+      113,
+      115,
+      116,
+      117
     ],
     "CC": [
       67,
       68,
       72,
-      106
+      106,
+      114
     ]
+  },
+  "focus_models": {
+    "GPT": [
+      "gpt-6.2-sol",
+      "gpt-6.3-astra",
+      "gpt-6-sol"
+    ],
+    "CC": [
+      "claude-opus-5-5",
+      "claude-opus-5-6",
+      "claude-sonnet-5"
+    ],
+    "observed_24h_note": "2026-12-26 23:40 CST live 24h real traffic (excluding probe tokens 0,38,1305,1318): GPT top3 gpt-6.2-sol(58633), gpt-6.3-astra(50684), gpt-6-sol(3553) [#4 gpt-6.1-terra 3524, 72h #3]; CC top3 claude-opus-5-5(1393), claude-opus-5-6(262), claude-sonnet-5(43) [#4 claude-sonnet-5-6 39, 72h #3]. All enabled models are evaluated per-model when sample or hard-fault thresholds are met."
   },
   "weight_scale": 50,
   "window_seconds": 3600,
@@ -53,96 +82,41 @@
   "min_common_stratum_n": 5,
   "max_performance_step": 6,
   "min_opportunity_ratio": 0.7,
-  "krl_recovery": {
-    "start_weight": 30,
-    "special_rise_lock": false,
-    "weight_policy": "same_independent_layer_as_other_gpt",
-    "missing_pair_or_baseline": "observational_only_does_not_block_rise",
-    "amended_at": "2026-11-26T16:44:00+08:00",
-    "authorized_by": "pt79u",
-    "note": "30 is only the post-cap starting point. Window consumption stays observational; unidentifiable pairs/TTFT baseline no longer hold weight at 30. Independent mapping floor(50*q+.5), max_performance_step 6, and fault cap30 remain. Rescue/retry evidence may only block increases. Unknown alone does not block increases (all GPT/CC, no KRL-specific lock). Do not skip ±6 to jump to 50.",
-    "window_observation": {
-      "window_seconds": 1800,
-      "min_success_per_window": 50,
-      "min_tokens": 3,
-      "max_token_share": 0.5,
-      "min_ttft": 30,
-      "ttft_p50_max": 15,
-      "ttft_p90_max": 30,
-      "does_not_gate_weight": true
-    },
-    "legacy_unused_for_weight": {
-      "step": 2,
-      "min_step_seconds": 3600,
-      "min_pairs": 20,
-      "paired_ratio_max": 1.2,
-      "min_improvement": 0.2
-    },
-    "unknown_alone_blocks_increase": false,
-    "amended_at_pt80u": "2026-11-26T20:14:00+08:00",
-    "authorized_by_pt80u": "pt80u"
-  },
   "fault": {
     "severe_min_n": 20,
     "severe_rate": 0.05,
     "severe_min_count": 2,
     "recent_seconds": 600,
-    "recent_min_count": 2
+    "recent_min_count": 2,
+    "cap_weight": 30,
+    "blackhole_min_n": 10,
+    "blackhole_rate": 0.8,
+    "blackhole_step": 15,
+    "high_fault_min_n": 20,
+    "high_fault_rate": 0.25,
+    "high_fault_step": 10
+  },
+  "empty_reply": {
+    "min_ok_n": 20,
+    "penalty_start_rate": 0.01,
+    "penalty_slope": 8,
+    "min_mult": 0.35,
+    "severe_rate": 0.05,
+    "severe_min_count": 5,
+    "severe_cap_weight": 30
   },
   "route_cache_verified": false,
   "increase_blocks": {
     "unknown_alone": false,
     "retry_not_original": true,
-    "note": "Unknown alone does not block an earned increase on any GPT/CC channel. Rescue/retry evidence may only block increases. Confirmed channel_fault and explicit_empty still use fault cap30. Authorized 2026-11-26 pt80u."
+    "note": "Unknown alone does not block an earned increase on any (channel, model). Rescue/retry evidence may only block increases. Confirmed channel_fault and explicit_empty use fault cap30 / fast-bleed. Authorized 2026-11-26 pt80u & 2026-12-26 pt125u."
   },
   "gpt_participation": {
     "gpt_token_diversity_gate": false,
     "cc_token_diversity_gate": true,
     "authorized_by": "pt117u",
     "authorized_at": "2026-12-19T06:10:00+08:00",
-    "note": "Groove: all enabled GPT channels must participate in automatic weight writes. For GPT, tokens>=3 and top_share<=0.5 are observational only; min_real_success, matched n>=20, >=2 components, +/-6 step, 0-50, fault cap30, rescue/retry block and soft caps remain. #101 stays out of scope (draining, weight 0)."
-  },
-  "scope_change_drop26": {
-    "authorized_by": "pt118u",
-    "authorized_at": "2026-12-19T19:37:00+08:00",
-    "note": "Groove disabled #26 [KRL]-GPT-0.15 (fluctuation) and asked to keep writing normally. #26 removed from auto-weight scope (9->8 channels, 74->66 keys); #26 itself is not modified and stays disabled at weight 40. #101 stays out of scope."
-  },
-  "endpoint_and_gpt_cap_20261220": {
-    "authorized_at": "2026-12-20T15:52:00+08:00",
-    "authorized_in": "🫀主站总领",
-    "endpoint": "fiberstate-reverix postgresql-personal /var/run/postgresql-personal:55432 newapi",
-    "gpt_non_krl_cap": 25,
-    "gpt_non_krl_ids": [
-      2,
-      23,
-      73,
-      108
-    ],
-    "krl_id": 26,
-    "krl_cap": 50,
-    "cc_cap": 50,
-    "note": "Groove authorized switching controller to live 55432 personal newapi, re-adding re-enabled #26 [KRL]-GPT-0.15 (9 channels / 74 keys) with cap 50, and capping other GPT channels (#2, #23, #73, #108) at <=25 via operator soft_caps while leaving CC channels (#67, #68, #72, #106) at 50."
-  },
-  "drop26_gpt_cap30_20261220": {
-    "authorized_at": "2026-12-20T16:52:00+08:00",
-    "authorized_in": "🫀主站总领",
-    "endpoint": "fiberstate-reverix postgresql-personal /var/run/postgresql-personal:55432 newapi",
-    "dropped_id": 26,
-    "gpt_cap": 30,
-    "gpt_ids": [
-      2,
-      23,
-      73,
-      108
-    ],
-    "cc_cap": 50,
-    "cc_ids": [
-      67,
-      68,
-      72,
-      106
-    ],
-    "note": "Groove paused #26 [KRL]-GPT-0.15 (status=2) and set other GPT channels (#2/#23/#73/#108) operator soft_caps to 30; #26 removed from auto-weight scope (9->8 channels, 74->66 keys) without modifying #26; CC channels stay at 50."
+    "note": "All enabled GPT (channel, model) pairs with valid window traffic participate; token diversity is observational only for GPT and gated for CC."
   },
   "dynamic_tiers": {
     "enabled": true,
@@ -166,6 +140,12 @@
     "suppression_min_mult": 0.2,
     "suppression_z_center": 2,
     "suppression_z_slope": 1.5,
-    "note": "Zero hardcoded latency thresholds. Per-profile robust log1p standardization by (model, ct_bucket) + channel-balanced 3-component 1D GMM-EM soft posterior tiering (High/Mid/Low), plus continuous statistical low-tier excess suppression."
+    "note": "Per-model-pool robust log1p standardization by ct_bucket + channel-balanced 3-component 1D GMM-EM soft posterior tiering (High/Mid/Low), plus continuous statistical low-tier excess suppression."
+  },
+  "per_model_upgrade_20261226": {
+    "authorized_by": "pt125u",
+    "authorized_at": "2026-12-26T23:38:00+08:00",
+    "endpoint": "fiberstate-reverix postgresql-personal /var/run/postgresql-personal:55432 newapi",
+    "note": "Upgraded to per-(channel_id, group, model) abilities.weight control (channels.weight untouched; GrooveAPI ability_selection.go routes strictly by abilities.weight). Accepted all 13 enabled default-group GPT/CC channels (110 enabled abilities) as baseline; added per-model pools, single-model blackhole fast-bleed, and non-client_gone upstream empty-reply penalty. Merged directly to main per Groove instruction."
   }
 }

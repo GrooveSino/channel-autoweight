@@ -1,22 +1,18 @@
 {
-  "main_sha": "88e0646ff79d8b99e27164c6ae6267aa505a234b",
-  "local_branch": "rb8/main-v2-20261125",
-  "source_repo": "https://github.com/GrooveSino/channel-autoweight",
+  "schema_version": 2,
+  "granularity": "per_channel_model",
+  "local_branch": "main",
+  "source_repo": "https://github.com/ReverixAI/channel-autoweight",
   "sha256": {
-    "/workspace/ops/rb8-v2-20261125/rb8.py": "ba41c417044d5a30762061b00675600863e9c5d70903518acd273bd1752bd05b",
-    "/workspace/ops/rb8-v2-20261125/policy.json": "35cd1eaa3b6f47bf1caab2e76995cd84652840cb2151271cc4fe7be74aa3b158",
-    "/workspace/ops/rb8-v2-20261125/weight_sql.py": "be205adcdc44f7be2408a4e0ae2fa5e02268f3104510054c95d28cb68716d50e",
-    "/workspace/ops/rb8-v2-20261125/awfirstpass": "516e9794c4535882953eceb7526704e438855bb4d0ab7e6d30341dfe4fda3957",
-    "/workspace/ops/rb8-v2-20261125/test_rb8.py": "6bacf9c8961815654820af57f04ded2d8aea443fe5dc1ce1d1cd7b8c59746180",
-    "/workspace/ops/rb8-v2-20261125/test_weight_sql.py": "4fabf36c84cff6fb6946716dd9ff99b85a848f444e0f7bc282e408dd9efe0e81",
-    "/workspace/rb8-main-v2-20261125/firstpass/policy.go": "2ab5c6bedc646bc6f3d8cc1980d2e5e1cec1be28a77f016a9db68ecda31279b2",
-    "/workspace/rb8-main-v2-20261125/firstpass/strength.go": "5e66d456f0a9c6efc71e143584655803f3553b7da6bd2a610cb5b430ad6d85d7",
-    "/workspace/rb8-main-v2-20261125/firstpass/production_scale_test.go": "f3f6876f248687d502417910e4d3e2f2442f597835b9bdccad861d2b8360f01d",
-    "/workspace/rb8-main-v2-20261125/cmd/awfirstpass/main.go": "666c4ac1c962dc413e4d54343ed2ffd71fcce109a0a67b2b984a3bad0ab2dc7f",
+    "/workspace/ops/rb8-v2-20261125/rb8.py": "d9ec2d9154a450e5edcc59ceb2485868ac4bd99d6ca8390e771f54ca83dc55b4",
+    "/workspace/ops/rb8-v2-20261125/policy.json": "b5b15db942f90beb271ca399f7eced3103aa6cd14a3078b66e9539e7fb80ab97",
+    "/workspace/ops/rb8-v2-20261125/weight_sql.py": "d4aaa747bf6e6889fc7f4cf857d924054abe2491fd4a3c5d312e791226b151f7",
+    "/workspace/ops/rb8-v2-20261125/test_rb8.py": "df6fc4a16d33b17d4d627b643e5ed94d7456d1a0450564a25ed485fe9b84a69d",
+    "/workspace/ops/rb8-v2-20261125/test_weight_sql.py": "78084e019c8add84e932ea53238d7d377d80da26332aac38d2a97494be7b4cfc",
     "/workspace/reports/ops/channel-autoweight-go/config.json": "382aebd959f65ab633506d61f58a29b1b0f8127531b2bb7b380b46892bb022b8",
     "/workspace/reports/ops/channel-autoweight-claude/config.json": "cf15d93b4d129d1f8e9a2c462927b6ea09c3e06d73c590b85892267cba43b512",
-    "/workspace/ops/channel-weight-only/authorization/20261220-1653+0800-live66-fiberstate55432-drop26-gptcap30-ability-keys.json": "66104b3e59bb90e0a02e8e32bd8d6f5181b9bc4e6adfabbced4f87c9d0361827"
+    "/workspace/ops/channel-weight-only/authorization/20261226-2345+0800-live110-fiberstate55432-per-model-ability-keys.json": "078bf10903a415fbccdcb3640285aaefb1ed7e0409b8b71f26bb80198e6c1874"
   },
-  "updated_at": "2026-12-26T11:33:29.622516+08:00",
-  "note": "2026-12-26 daily review: record pre-write guard failures (scope/schema/snapshot/config/staleness) in status.json with stage=prewrite_guard, sanitized failure_category, production_write_attempted=false, and sanitized drift_summary instead of leaving state=started; no scoring/scope/SQL/endpoint changes."
+  "updated_at": "2026-12-26T23:47:24.875534+08:00",
+  "note": "2026-12-26 pt125u: upgraded RB8 to per-(channel_id, group, model) abilities.weight-only control (13 enabled channels, 110 enabled abilities; channels.weight untouched), per-model pools with dynamic 3-component GMM-EM tiering, single-model blackhole fast-bleed, and non-client_gone upstream empty-reply penalty; merged directly to main."
 }

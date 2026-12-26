@@ -1,10 +1,11 @@
 {
   "schema_version": 2,
   "granularity": "per_channel_model",
-  "accepted_at": "2026-12-26T23:47:24.875762+08:00",
+  "accepted_at": "2026-12-27T02:52:38.720916+08:00",
   "authorized_by": [
     "pt70u",
-    "pt125u"
+    "pt125u",
+    "pt127u"
   ],
   "test_rb8": {
     "passed": 8,
@@ -13,13 +14,13 @@
   "test_weight_sql": {
     "ok": true,
     "production_access": false,
-    "channels": 13,
-    "abilities": 110,
+    "channels": 12,
+    "abilities": 102,
     "cases_passed": 10
   },
-  "manifest_sha256": "a555474955e7123c5a961795bbfe1ce5676a6f3cc93231f37a6a3efb02e84352",
-  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261226-2345+0800-live110-fiberstate55432-per-model-ability-keys.json",
-  "authorization_sha256": "078bf10903a415fbccdcb3640285aaefb1ed7e0409b8b71f26bb80198e6c1874",
+  "manifest_sha256": "1c9083c7d29a227fc94299ee3877d39a10d6ee5ba70927f3126a63fb50a98a9c",
+  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261227-0250+0800-live102-fiberstate55432-drop26-per-model-ability-keys.json",
+  "authorization_sha256": "e71ea40e9a6c44ee1e5f9cfc565cd6b40216d7c01ebfdfac837317922ec23f50",
   "gpt_soft_cap_update": {
     "authorized_by": "pt126u",
     "at": "2026-12-26T23:52:00+08:00",
@@ -30,5 +31,23 @@
       "108": 50
     },
     "fault_cap_weight": 30
+  },
+  "drop26_20261227": {
+    "authorized_by": "pt127u",
+    "at": "2026-12-27T02:49:00+08:00",
+    "channel": {
+      "id": 26,
+      "name": "[KRL]-GPT-0.15",
+      "status": 2,
+      "abilities_enabled": 0,
+      "abilities_total": 8
+    },
+    "scope": {
+      "channels": 12,
+      "abilities": 102
+    },
+    "production_write": false,
+    "preflight": "preflight_ok",
+    "note": "Removed disabled #26 from controller scope only. Channel status not changed by this bot. 12h observation before any re-enable."
   }
 }

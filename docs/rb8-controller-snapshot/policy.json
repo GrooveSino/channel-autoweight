@@ -9,16 +9,16 @@
     "pt79u",
     "pt80u",
     "pt119u",
-    "pt125u"
+    "pt125u",
+    "pt127u"
   ],
   "main_sha": "main-per-model-20261226",
-  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261226-2345+0800-live110-fiberstate55432-per-model-ability-keys.json",
-  "expected_channels": 13,
-  "expected_abilities": 110,
+  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261227-0250+0800-live102-fiberstate55432-drop26-per-model-ability-keys.json",
+  "expected_channels": 12,
+  "expected_abilities": 102,
   "ids": [
     2,
     23,
-    26,
     67,
     68,
     72,
@@ -34,7 +34,6 @@
     "GPT": [
       2,
       23,
-      26,
       73,
       113,
       115,
@@ -133,7 +132,7 @@
     ],
     "min_log_scale": 0.15,
     "gmm_max_iter": 60,
-    "gmm_tol": 0.00001,
+    "gmm_tol": 1e-05,
     "gmm_min_var": 0.04,
     "channel_balanced_fit": true,
     "suppression_k": 5,
@@ -147,5 +146,10 @@
     "authorized_at": "2026-12-26T23:38:00+08:00",
     "endpoint": "fiberstate-reverix postgresql-personal /var/run/postgresql-personal:55432 newapi",
     "note": "Upgraded to per-(channel_id, group, model) abilities.weight control (channels.weight untouched; GrooveAPI ability_selection.go routes strictly by abilities.weight). Accepted all 13 enabled default-group GPT/CC channels (110 enabled abilities) as baseline; added per-model pools, single-model blackhole fast-bleed, and non-client_gone upstream empty-reply penalty. Merged directly to main per Groove instruction."
+  },
+  "drop26_20261227": {
+    "authorized_by": "pt127u",
+    "authorized_at": "2026-12-27T02:49:00+08:00",
+    "note": "Groove 2026-12-27 02:49 CST: #26 [KRL]-GPT-0.15 failed and was disabled by Groove; remove it from automatic weight scope. Re-enable only after a 12h observation if healthy. This change does not write production and does not change channel status."
   }
 }

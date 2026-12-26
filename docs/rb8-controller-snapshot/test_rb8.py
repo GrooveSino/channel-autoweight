@@ -60,15 +60,15 @@ class TestPerModelRB8(unittest.TestCase):
         cutoff = 5000
         abilities = [
             {'channel_id': 2, 'group': 'default', 'model': 'gpt-6.3-astra', 'enabled': True, 'weight': 30, 'priority': 10},
-            {'channel_id': 26, 'group': 'default', 'model': 'gpt-6.3-astra', 'enabled': True, 'weight': 40, 'priority': 10},
+            {'channel_id': 23, 'group': 'default', 'model': 'gpt-6.3-astra', 'enabled': True, 'weight': 40, 'priority': 10},
         ]
         rows = []
         for i in range(60):
             rows.append(make_row(2, 'gpt-6.3-astra', ct=300, use_time=6.0, ttft=2.5, rid=f'a2-{i}', tok=f't{i%5}', created_at=4000+i))
-            rows.append(make_row(26, 'gpt-6.3-astra', ct=300, use_time=6.0, ttft=2.5, rid=f'a26-{i}', tok=f't{i%5}', created_at=4000+i))
-        # #26 has 6 non-client_gone silent empty replies (~9.1% -> severe empty cap30!)
+            rows.append(make_row(23, 'gpt-6.3-astra', ct=300, use_time=6.0, ttft=2.5, rid=f'a23-{i}', tok=f't{i%5}', created_at=4000+i))
+        # #23 has 6 non-client_gone silent empty replies (~9.1% -> severe empty cap30!)
         for i in range(6):
-            rows.append(make_row(26, 'gpt-6.3-astra', ct=0, pt=500, use_time=50.0, ttft=None, end_reason='eof', chunks=0, rid=f'emp-{i}', tok=f't{i%3}', created_at=4600+i))
+            rows.append(make_row(23, 'gpt-6.3-astra', ct=0, pt=500, use_time=50.0, ttft=None, end_reason='eof', chunks=0, rid=f'emp-{i}', tok=f't{i%3}', created_at=4600+i))
         # #2 has 6 client_gone empty replies -> MUST be exempted!
         for i in range(6):
             rows.append(make_row(2, 'gpt-6.3-astra', ct=0, pt=500, use_time=10.0, ttft=None, end_reason='client_gone', chunks=0, rid=f'cg-{i}', tok=f't{i%3}', created_at=4600+i))
@@ -76,11 +76,11 @@ class TestPerModelRB8(unittest.TestCase):
         drows = rb8.dedup(rows)
         ms, _ = rb8.metrics_per_ability(drows, cutoff, abilities)
         self.assertEqual(ms[(2, 'default', 'gpt-6.3-astra')]['upstream_empty'], 0)
-        self.assertEqual(ms[(26, 'default', 'gpt-6.3-astra')]['upstream_empty'], 6)
+        self.assertEqual(ms[(23, 'default', 'gpt-6.3-astra')]['upstream_empty'], 6)
         cur = {w.ability_key(a): a['weight'] for a in abilities}
         tgt, rev, _ = rb8.independent_per_model(ms, drows, cur, policy, cutoff)
-        self.assertLessEqual(tgt[(26, 'default', 'gpt-6.3-astra')], 30)
-        self.assertLess(rev['26|default|gpt-6.3-astra']['low_tier_suppression']['empty_mult'], 1.0)
+        self.assertLessEqual(tgt[(23, 'default', 'gpt-6.3-astra')], 30)
+        self.assertLess(rev['23|default|gpt-6.3-astra']['low_tier_suppression']['empty_mult'], 1.0)
         self.assertEqual(rev['2|default|gpt-6.3-astra']['low_tier_suppression']['empty_mult'], 1.0)
 
     def test_dynamic_gmm_tier_suppression_per_model(self):

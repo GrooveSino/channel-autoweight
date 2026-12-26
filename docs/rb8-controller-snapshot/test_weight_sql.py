@@ -36,8 +36,8 @@ try:
     w.EXPECTED_SYSTEM_IDENTIFIER_MD5 = hashlib.md5(test_sid.encode('utf-8')).hexdigest()
 
     b = json.loads(w.BASE.read_text())
-    assert len(b['channels']) == 13
-    assert len(b['abilities']) == 110
+    assert len(b['channels']) == 12
+    assert len(b['abilities']) == 102
 
     query('CREATE TABLE channels(id integer PRIMARY KEY,name text,status integer,weight bigint,priority integer,"group" text,models text); '
           'CREATE TABLE abilities("group" text,model text,channel_id integer,enabled boolean,weight bigint,priority integer,PRIMARY KEY("group",model,channel_id));')
@@ -68,12 +68,13 @@ try:
     assert after == expected
     # channels.weight untouched!
     assert after['channels'] == s['channels']
-    # #73 gpt-6.1-terra is 0, while #73 gpt-6.2-sol is still 30!
+    # #73 gpt-6.1-terra is 0, while sibling model weights stay at the snapshot preimage.
+    ab_before = {w.ability_key(a): a['weight'] for a in s['abilities']}
     ab_after = {w.ability_key(a): a['weight'] for a in after['abilities']}
     assert ab_after[(73, 'default', 'gpt-6.1-terra')] == 0
-    assert ab_after[(73, 'default', 'gpt-6.2-sol')] == 30
+    assert ab_after[(73, 'default', 'gpt-6.2-sol')] == ab_before[(73, 'default', 'gpt-6.2-sol')]
     assert ab_after[(2, 'default', 'gpt-6.2-sol')] == 36
-    assert ab_after[(2, 'default', 'gpt-6.3-astra')] == 30
+    assert ab_after[(2, 'default', 'gpt-6.3-astra')] == ab_before[(2, 'default', 'gpt-6.3-astra')]
     assert query('SELECT weight FROM channels WHERE id=999') == '13'
 
     # 2. Exact rollback restores preimage
@@ -120,7 +121,7 @@ try:
         else:
             raise AssertionError(f'case {case} was not rejected')
 
-    print(json.dumps({'ok': True, 'production_access': False, 'channels': 13, 'abilities': 110, 'cases_passed': 10}))
+    print(json.dumps({'ok': True, 'production_access': False, 'channels': 12, 'abilities': 102, 'cases_passed': 10}))
 finally:
     subprocess.run([str(PG / 'pg_ctl'), '-D', str(root / 'data'), '-m', 'immediate', 'stop'], capture_output=True)
     subprocess.run(['rm', '-rf', str(root)], check=False)

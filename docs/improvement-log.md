@@ -670,3 +670,10 @@ cycle及四个ordinal / 每项案例是否仍适用 / 新增或修订证据 / �
 - 改进：`rb8.py` 在只读导出失败时把 `status.json` 记为 `state=failed, stage=export_readonly`，附脱敏 `failure_category` 与 `production_write_attempted=false`；不改评分、分类、范围、SQL 或连接端点。`unknown` 样本（在管渠道 18 条）因无法读取 `newapi` 原始报错而未改分类。
 - 验收：`test_rb8.py` 14/14 OK、隔离 PG17 `test_weight_sql.py` passed（`production_access=false`）、18 份导出离线回放新旧一致、`verify_install()` OK；`--preflight` 因端点拒绝连接未完成，已正确记录 failed 状态。`manifest.json` SHA256 `443441439192adc767aad9d7528879b4bfb1ddcf98abc87e237645be8f8c257c` → `b2efc596d3a5e1d5bb303954c252b8bcb62ba72db15051c8f3bb7e9ce619bdcd`；详见 `docs/daily-review-20261220.md`。
 - 待定：控制器是否切换到 55432 需 Groove 授权。
+
+## DAILY-REVIEW-20261226（2026-12-26 例程复盘）
+
+- 日期：2026-12-26 11:28–11:36（Asia/Shanghai）；分支 `rb8/main-v2-20261125`；全程未执行 `--apply`，无生产写入，90 分钟自动调权保持暂停。
+- 证据：过去 24h 内 6 轮定时运行（`rb8-20261225-180611+0800` 至 `rb8-20261226-013501+0800`）均因线上范围漂移（8 渠道 / 74 键 vs 授权基线 8 渠道 / 66 键，含 `#23 [BL]-GPT-0.13` 权重 30→10、`#108 [BL]-GPT-0.1-6.3A` 状态 1→2、`#2 [SWBS]-GPT-0.16` +`gpt-6.3-astra`、CC 四渠 +`claude-opus-5-6`/`claude-sonnet-5-6`、`#73 [HL]-GPT-0.13` -`gpt-6.3-astra`）安全中止，但裸 `assert` 导致 6 个运行目录 `status.json` 均停留在 `state=started`。同期 09:00 体验盲区审查记录 `#73 [HL]-GPT-0.13` `gpt-6.1-terra` 连续 5 天 100% 404（440/440）、`#26 [KRL]-GPT-0.15` 高峰 ~50s 上游空回复与伪 200 慢失败恶化、`#2 [SWBS]-GPT-0.16` 短时 503 与大包空回复波峰（均先记录待回测与授权，不擅改评分或停用权能）。
+- 改进：`rb8.py` 新增 `PrewriteGuardError`、`summarize_snapshot_drift()`、`check_prewrite_guards()` 与 `record_prewrite_guard_failure()`，所有写前护栏阻断均原子更新 `status.json`（`state=failed`、`stage=prewrite_guard`、脱敏 `failure_category`、`production_write_attempted=false`、脱敏 `drift_summary`），不弱化任何中止条件、不改评分/范围/SQL/端点。
+- 验收：`test_rb8.py` 17/17 OK、隔离 PG17 `test_weight_sql.py` passed（`production_access=false`）、`verify_install()` OK、只读 `--preflight`（`rb8-20261226-113329+0800`）已正确写入 `scope_cardinality_drift` 失败状态与脱敏摘要。`manifest.json` SHA256 `e3b2da5aa543c164c2ef6eba1b469777f0b53d43dc9a8fa1b19f1a693c3aaae1` → `41f6a0b8ff17176d580aa9b8226009bd81a34154cdeae28c108186674f78b5be`；详见 `docs/daily-review-20261226.md`。

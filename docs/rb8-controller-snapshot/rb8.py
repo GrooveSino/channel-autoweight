@@ -58,6 +58,56 @@ def record_export_failure(folder,mode,started,err):
        'authorized_by':['pt70u']}
  atomic(folder/'status.json',info)
  return info
+class PrewriteGuardError(RuntimeError):
+ # Raised strictly before any production write; carries a sanitized failure category and optional drift summary.
+ def __init__(self,category,message,drift_summary=None):
+  super().__init__(message)
+  self.category=category;self.drift_summary=drift_summary
+def summarize_snapshot_drift(prior_snap,live_snap):
+ # Sanitized structural diff only (counts, channel IDs/names/field names, ability tuples).
+ # Never exports database system_identifier, keys, credentials, or SQL.
+ live_ch={c['id']:c for c in live_snap.get('channels',[])}
+ live_ab={(a['channel_id'],a['group'],a['model']):a for a in live_snap.get('abilities',[])}
+ summary={'expected_channels':8,'observed_channels':len(live_ch),'expected_abilities':66,'observed_abilities':len(live_ab)}
+ if prior_snap:
+  prior_ch={c['id']:c for c in prior_snap.get('channels',[])}
+  prior_ab={(a['channel_id'],a['group'],a['model']):a for a in prior_snap.get('abilities',[])}
+  summary['expected_channels']=len(prior_ch);summary['expected_abilities']=len(prior_ab)
+  changed=[]
+  for cid in sorted(set(prior_ch)|set(live_ch)):
+   o,n=prior_ch.get(cid),live_ch.get(cid)
+   if o is None:changed.append({'id':cid,'name':n.get('name'),'fields':['added']})
+   elif n is None:changed.append({'id':cid,'name':o.get('name'),'fields':['removed']})
+   else:
+    fields=[k for k in ('name','status','weight','priority','models') if o.get(k)!=n.get(k)]
+    if fields:changed.append({'id':cid,'name':n.get('name'),'fields':fields})
+  added=[{'channel_id':k[0],'group':k[1],'model':k[2]} for k in sorted(set(live_ab)-set(prior_ab))]
+  removed=[{'channel_id':k[0],'group':k[1],'model':k[2]} for k in sorted(set(prior_ab)-set(live_ab))]
+  summary['changed_channels']=changed;summary['added_abilities_count']=len(added);summary['removed_abilities_count']=len(removed)
+  summary['added_abilities']=added;summary['removed_abilities']=removed
+ return summary
+def check_prewrite_guards(before,schema,prior,cfghash):
+ prior_snap=prior['snapshot'] if prior else None
+ if len(before['channels'])!=8 or len(before['abilities'])!=66:
+  raise PrewriteGuardError('scope_cardinality_drift',f"scope cardinality drift: expected 8/66, observed {len(before['channels'])}/{len(before['abilities'])}",summarize_snapshot_drift(prior_snap,before))
+ if not (schema['custom_triggers']==0 and len(schema['weights'])==2 and all(v['type']=='int8' for v in schema['weights'])):
+  raise PrewriteGuardError('schema_guard_failed','schema guard failed: unexpected triggers or weight column types')
+ if prior is not None:
+  if prior['snapshot']!=before:
+   raise PrewriteGuardError('manual_or_config_drift','manual/config/key drift: stop',summarize_snapshot_drift(prior_snap,before))
+  if prior['config_sha256']!=cfghash:
+   raise PrewriteGuardError('operator_config_changed','operator config changed: stop for review')
+def record_prewrite_guard_failure(folder,mode,started,err):
+ # All prewrite guards execute strictly before UNCERTAIN.json or any production write.
+ # Mark status.json as failed instead of leaving state="started" (as happened in the
+ # 6 scope-drift stops on 2026-12-25 18:06 through 2026-12-26 01:35 CST).
+ info={'mode':mode,'state':'failed','stage':'prewrite_guard','started':started,'failed_at':now(),
+       'failure_category':getattr(err,'category','unknown_prewrite_guard_failure'),
+       'production_write_attempted':False,'uncertain_latch_set':(HOME/'UNCERTAIN.json').exists(),
+       'authorized_by':['pt70u']}
+ if getattr(err,'drift_summary',None) is not None:info['drift_summary']=err.drift_summary
+ atomic(folder/'status.json',info)
+ return info
 READ="BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY; SET LOCAL statement_timeout='30s'; "+w.QUERY+'; ROLLBACK;'
 def export_sql():
  # Only selected telemetry exported; no prompt, content, API key or raw other leaves production.
@@ -459,15 +509,14 @@ def main():
  except (RuntimeError,ValueError,OSError) as e:
   record_export_failure(folder,'run' if a.apply else 'check-only',started,e);raise
  save(folder/'export.json',data)
- before=w.canon(data['snapshot']);assert len(before['channels'])==8 and len(before['abilities'])==66
- schema=data['schema'];assert schema['custom_triggers']==0 and len(schema['weights'])==2 and all(v['type']=='int8' for v in schema['weights'])
+ before=w.canon(data['snapshot']);schema=data['schema']
+ controller=ROOT/'STATE.json';prior=json.loads(controller.read_text()) if controller.exists() else None
+ try:check_prewrite_guards(before,schema,prior,cfghash)
+ except PrewriteGuardError as e:
+  record_prewrite_guard_failure(folder,'run' if a.apply else 'check-only',started,e);raise
  current={c['id']:c['weight'] for c in before['channels']}
  # Old KRL STATE last_verified_weight is frozen historical (that file is no longer written).
- # Manual drift for all 9 scoped channels is caught by the controller snapshot.
- controller=ROOT/'STATE.json'
- if controller.exists():
-  prior=json.loads(controller.read_text());assert prior['snapshot']==before,'manual/config/key drift: stop'
-  assert prior['config_sha256']==cfghash,'operator config changed: stop for review'
+ # Manual drift for all scoped channels is caught by check_prewrite_guards against STATE.json.
  allrows=dedup(data['rows']);rows=[r for r in allrows if r['created_at']>=data['cutoff']-3600];ms=metrics(rows,data['cutoff'],policy['ids'])
  krl_eval=krl_windows(allrows,data['cutoff'],ks,json.loads(controller.read_text()) if controller.exists() else None);save(folder/'krl-window-review.json',krl_eval)
  # The live legacy schema cannot identify random first attempt, arrival maturity, protocol usability or complete route pool.
@@ -482,10 +531,14 @@ def main():
  after,applysql,rollback=build_tx(before,target)
  save(folder/'metrics.json',ms);save(folder/'assessment.json',review);save(folder/'expected-after.json',after);save(folder/'before.json',before);save(folder/'apply.sql',applysql);save(folder/'rollback.sql',rollback)
  save(folder/'algorithm-gap.json',{'observed_rows':len(data['rows']),'eligible_verified_random_first_attempts':None,'missing':['first-attempt chain','random-vs-affinity/retry provenance','available timestamp','protocol usability','complete candidate pool/order','approved fixed demand/SLO strata'],'decision':'honest abstain; independent descriptive evidence only','causal_normalized_score':None,'krl_pair_count':None,'krl_degradation_baseline':None,'krl_pair_or_baseline_blocks_rise':False,'krl_weight_policy':'same_independent_layer_as_other_gpt'})
- for p,h in zip(CONFIGS,cfghash):assert digest(p)==h,'config drift before write'
- assert KRL.read_bytes()==state_before,'concurrent KRL state change; stop'
- assert verify_install()==manifest
- if (dt.datetime.now().timestamp()-data['cutoff'])>180:raise RuntimeError('stale preimage')
+ try:
+  for p,h in zip(CONFIGS,cfghash):
+   if digest(p)!=h:raise PrewriteGuardError('config_drift_before_write','config drift before write')
+  if KRL.read_bytes()!=state_before:raise PrewriteGuardError('concurrent_krl_state_change','concurrent KRL state change; stop')
+  if verify_install()!=manifest:raise PrewriteGuardError('installed_artifact_drift','installed artifact drift before write')
+  if (dt.datetime.now().timestamp()-data['cutoff'])>180:raise PrewriteGuardError('stale_preimage','stale preimage')
+ except PrewriteGuardError as e:
+  record_prewrite_guard_failure(folder,'run' if a.apply else 'check-only',started,e);raise
  changed=sum(c['weight']!=target[c['id']] for c in before['channels']);achanged=sum(b['weight']!=target[b['channel_id']] for b in before['abilities'])
  applied=False
  if a.apply and (changed or achanged):

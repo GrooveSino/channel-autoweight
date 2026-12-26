@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "manifest_sha256": "e3b2da5aa543c164c2ef6eba1b469777f0b53d43dc9a8fa1b19f1a693c3aaae1",
+  "manifest_sha256": "41f6a0b8ff17176d580aa9b8226009bd81a34154cdeae28c108186674f78b5be",
   "checks": [
     "controller Python 11 tests (74-key live allowlist: 8 active channels on fiberstate-reverix native PG17 newapi; removes draining #101 [HL]-GPT-0.16 at weight=0; keeps #26 [KRL]-GPT-0.15 with 8 enabled abilities; #2 SWBS gpt-6.1-terra and #2/#23/#26/#73 gpt-6.3-astra included; validate allows [HL]-GPT-0.13 default gpt-6.1-terra enabled=False)",
     "isolated PostgreSQL17 weight_sql builder 0/50 apply+rollback, drift rejection, ability insertion rejection, production_access false",
@@ -9,7 +9,7 @@
     "policy components e2e_tps 0.50, ttft 0.25, matched_e2e 0.25",
     "report rate column also shows gpt-6.2-sol TPS for the same monitoring window"
   ],
-  "python_tests": "test_rb8.py 16 ok; test_weight_sql.py isolated PG17 ok",
+  "python_tests": "test_rb8.py 17 ok; test_weight_sql.py isolated PG17 ok",
   "postgres_tests": {
     "passed": true,
     "tests": [
@@ -26,7 +26,7 @@
       "en_US.UTF-8 collation: abilities ordered by COLLATE \"C\" like canon(), gpt-6-astra/gpt-6.1-sol mixed, apply+rollback+drift rejection"
     ],
     "production_access": false,
-    "root": "/tmp/weight-only-test-lqx3zzj1"
+    "root": "/tmp/weight-only-test-zqr67p3r"
   },
   "allowlist": "/workspace/ops/channel-weight-only/authorization/20261220-1653+0800-live66-fiberstate55432-drop26-gptcap30-ability-keys.json",
   "allowlist_sha256": "66104b3e59bb90e0a02e8e32bd8d6f5181b9bc4e6adfabbced4f87c9d0361827",
@@ -43,13 +43,13 @@
       "ability insertion rejected",
       "rollback external drift rejected",
       "disabled/extra/missing/out-of-range rejected",
-      "allowlist 66 fiberstate removes disabled #26 [KRL]-GPT-0.15 (8 keys) and draining #101 [HL]-GPT-0.16, include #2/#23/#73/#101 gpt-6.3-astra and #2 SWBS gpt-6.1-terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
+      "allowlist 66 fiberstate55432 drops disabled #26 [KRL]-GPT-0.15 (8 keys) and excludes draining #101 [HL]-GPT-0.16, include #2/#23/#73/#101 gpt-6.3-astra and #2 SWBS gpt-6.1-terra, adds #106 13 CC abilities, excludes gpt-5.6-sol/terra and SJ channel 32 and BL default codex-auto-review",
       "HL terra disabled exception validate and weight-only SQL",
       "other disabled ability rejected",
       "en_US.UTF-8 collation: abilities ordered by COLLATE \"C\" like canon(), gpt-6-astra/gpt-6.1-sol mixed, apply+rollback+drift rejection"
     ],
     "production_access": false,
-    "root": "/tmp/weight-only-test-sqaz06sc"
+    "root": "/tmp/weight-only-test-zqr67p3r"
   },
   "collate_c_fix": {
     "at": "2026-12-18 Asia/Shanghai",
@@ -131,5 +131,11 @@
     "manifest_sha256": "282481b365b3b17aaef3b305352f1deff7546dc166b61a8103ec4079dc6a32d0",
     "allowlist_sha256": "66104b3e59bb90e0a02e8e32bd8d6f5181b9bc4e6adfabbced4f87c9d0361827"
   },
-  "dynamic_tiers_check": "Zero hardcoded latency thresholds; 3-component 1D GMM-EM soft posterior tiering + scale-invariance + bimodal garbage-account suppression + small-pool abstain + 6-column table invariant verified."
+  "dynamic_tiers_check": "Zero hardcoded latency thresholds; 3-component 1D GMM-EM soft posterior tiering + scale-invariance + bimodal garbage-account suppression + small-pool abstain + 6-column table invariant verified.",
+  "daily_review_20261226": {
+    "at": "2026-12-26T11:33:29.622918+08:00",
+    "previous_manifest_sha256": "e3b2da5aa543c164c2ef6eba1b469777f0b53d43dc9a8fa1b19f1a693c3aaae1",
+    "manifest_sha256": "41f6a0b8ff17176d580aa9b8226009bd81a34154cdeae28c108186674f78b5be",
+    "summary": "record pre-write guard failures in status.json (stage=prewrite_guard, sanitized drift_summary) instead of leaving state=started; 17/17 test_rb8 + isolated PG17 test_weight_sql passed"
+  }
 }

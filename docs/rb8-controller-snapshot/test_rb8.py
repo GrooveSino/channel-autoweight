@@ -301,7 +301,7 @@ class RB8Tests(unittest.TestCase):
   self.assertEqual(rb8.db_failure_category('',subprocess.TimeoutExpired('ssh',90)),'ssh_or_psql_timeout')
   self.assertEqual(rb8.db_failure_category('ERROR:  relation "logs" does not exist'),'sql_or_server_error')
   self.assertTrue(issubclass(rb8.DatabaseOperationError,RuntimeError))
-  with tempfile.TemporaryDirectory() as td:
+  with rb8.tempfile.TemporaryDirectory() as td:
    folder=Path(td)
    rb8.save(folder/'status.json',{'mode':'run','state':'started','started':'t0','authorized_by':['pt70u']})
    err=rb8.DatabaseOperationError(folder,'export',rb8.db_failure_category(msg))
@@ -391,6 +391,66 @@ class RB8Tests(unittest.TestCase):
    if line.startswith('|'):self.assertEqual(line.count('|'),7)
   self.assertIn('动态号池质量分层',txt)
   self.assertIn('#73 [HL]-GPT-0.13',txt)
+
+ def test_prewrite_guard_failure_records_status_and_sanitized_drift(self):
+  # 2026-12-26 evidence: all 6 scheduled runs on 2026-12-25 18:06..2026-12-26 01:35 stopped on
+  # 8/74 vs 8/66 scope drift and left status.json stuck at state="started".
+  base=json.loads(rb8.w.BASE.read_text());base['database_identity']={'database':'newapi','system_identifier':rb8.w.EXPECTED_SYSTEM_IDENTIFIER}
+  for c in base['channels']:c['models']='fixture'
+  prior_snap=rb8.w.canon(base)
+  live=copy.deepcopy(prior_snap)
+  # Reproduce 2026-12-25/26 drift: #23 weight 30->10, #108 status 1->2, -1/+9 abilities -> 8/74.
+  for c in live['channels']:
+   if c['id']==23:c['weight']=10
+   if c['id']==108:c['status']=2
+  live['abilities']=[a for a in live['abilities'] if not (a['channel_id']==73 and a['group']=='default' and a['model']=='gpt-6.3-astra')]
+  for cid,model,prio,w in [
+   (2,'gpt-6.3-astra',10,30),
+   (67,'claude-opus-5-6',7,46),(67,'claude-sonnet-5-6',7,46),
+   (68,'claude-opus-5-6',7,30),(68,'claude-sonnet-5-6',7,30),
+   (72,'claude-opus-5-6',7,47),(72,'claude-sonnet-5-6',7,47),
+   (106,'claude-opus-5-6',7,48),(106,'claude-sonnet-5-6',7,48),
+  ]:
+   live['abilities'].append({'channel_id':cid,'group':'default','model':model,'enabled':True,'priority':prio,'weight':w})
+  live_snap=rb8.w.canon(live)
+  schema_ok={'custom_triggers':0,'weights':[{'type':'int8'},{'type':'int8'}]}
+  prior={'snapshot':prior_snap,'config_sha256':['h1','h2']}
+  # 1) Scope cardinality drift (8/74 vs 8/66)
+  with self.assertRaises(rb8.PrewriteGuardError) as cm:
+   rb8.check_prewrite_guards(live_snap,schema_ok,prior,['h1','h2'])
+  self.assertEqual(cm.exception.category,'scope_cardinality_drift')
+  ds=cm.exception.drift_summary
+  self.assertEqual(ds['expected_channels'],8);self.assertEqual(ds['observed_channels'],8)
+  self.assertEqual(ds['expected_abilities'],66);self.assertEqual(ds['observed_abilities'],74)
+  self.assertEqual(ds['added_abilities_count'],9);self.assertEqual(ds['removed_abilities_count'],1)
+  changed_map={x['id']:x['fields'] for x in ds['changed_channels']}
+  self.assertIn('weight',changed_map[23]);self.assertIn('status',changed_map[108])
+  self.assertNotIn(rb8.w.EXPECTED_SYSTEM_IDENTIFIER,json.dumps(ds))
+  # 2) Schema guard failure
+  with self.assertRaises(rb8.PrewriteGuardError) as cm2:
+   rb8.check_prewrite_guards(prior_snap,{'custom_triggers':1,'weights':[{'type':'int8'},{'type':'int8'}]},prior,['h1','h2'])
+  self.assertEqual(cm2.exception.category,'schema_guard_failed')
+  # 3) Manual/config snapshot drift (same 8/66 cardinality, weight changed)
+  drifted=copy.deepcopy(prior_snap);drifted['channels'][0]['weight']=12
+  with self.assertRaises(rb8.PrewriteGuardError) as cm3:
+   rb8.check_prewrite_guards(drifted,schema_ok,prior,['h1','h2'])
+  self.assertEqual(cm3.exception.category,'manual_or_config_drift')
+  self.assertTrue(any(x['id']==drifted['channels'][0]['id'] and 'weight' in x['fields'] for x in cm3.exception.drift_summary['changed_channels']))
+  # 4) Operator config hash changed
+  with self.assertRaises(rb8.PrewriteGuardError) as cm4:
+   rb8.check_prewrite_guards(prior_snap,schema_ok,prior,['h1','changed'])
+  self.assertEqual(cm4.exception.category,'operator_config_changed')
+  # 5) record_prewrite_guard_failure overwrites started status.json cleanly
+  with rb8.tempfile.TemporaryDirectory() as td:
+   folder=Path(td)
+   rb8.save(folder/'status.json',{'mode':'check-only','state':'started','started':'2026-12-26T11:30:00+08:00','authorized_by':['pt70u']})
+   info=rb8.record_prewrite_guard_failure(folder,'check-only','2026-12-26T11:30:00+08:00',cm.exception)
+   saved=json.loads((folder/'status.json').read_text())
+   self.assertEqual(saved['state'],'failed');self.assertEqual(saved['stage'],'prewrite_guard')
+   self.assertEqual(saved['failure_category'],'scope_cardinality_drift')
+   self.assertFalse(saved['production_write_attempted'])
+   self.assertEqual(saved['drift_summary']['observed_abilities'],74)
+   self.assertEqual(info['failure_category'],'scope_cardinality_drift')
 
 if __name__=='__main__':unittest.main()
 
